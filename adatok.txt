@@ -19,14 +19,6 @@
       "category": "reggeli"
     },
     {
-      "name": "Csirkemell rizzsel",
-      "qty": 1,
-      "unit": "adag",
-      "calories": 460,
-      "protein": 42,
-      "category": "ebed"
-    },
-    {
       "name": "Banán",
       "qty": 1,
       "unit": "db",
