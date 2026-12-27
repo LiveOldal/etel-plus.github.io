@@ -3,7 +3,18 @@
     "calories": 2800,
     "protein": 100
   },
-  "days": {},
+  "days": {
+    "2026-12-27": [
+      {
+        "id": "my5tmr4zcy0g",
+        "name": "Tojás",
+        "qty": 3,
+        "unit": "db",
+        "calories": 215,
+        "protein": 19
+      }
+    ]
+  },
   "creatine": {
     "2026-12-27": false
   }
