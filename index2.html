@@ -28,9 +28,9 @@
                         ios: {
                             bg: '#F2F2F7',
                             card: '#FFFFFF',
-                            darkBg: '#000000',
-                            darkCard: '#1C1C1E',
-                            darkSub: '#2C2C2E',
+                            darkBg: '#0B132B',
+                            darkCard: '#14213D',
+                            darkSub: '#1E325C',
                             green: '#34C759',
                             blue: '#007AFF',
                             orange: '#FF9500',
@@ -41,7 +41,7 @@
                     },
                     boxShadow: {
                         'soft': '0 4px 20px rgba(0, 0, 0, 0.04)',
-                        'soft-dark': '0 4px 20px rgba(0, 0, 0, 0.4)',
+                        'soft-dark': '0 4px 20px rgba(3, 7, 18, 0.5)',
                         'fab': '0 8px 24px rgba(52, 199, 89, 0.35)'
                     }
                 }
@@ -117,7 +117,7 @@
     <div class="max-w-lg mx-auto min-h-screen flex flex-col relative pb-28">
 
         <!-- Felső fejléc -->
-        <header class="sticky top-0 z-30 bg-ios-bg/85 dark:bg-ios-darkBg/85 backdrop-blur-xl px-5 pt-5 pb-3 flex items-center justify-between border-b border-black/[0.04] dark:border-white/[0.06]">
+        <header class="sticky top-0 z-30 bg-ios-bg/85 dark:bg-ios-darkBg/85 backdrop-blur-xl px-5 pt-5 pb-3 flex items-center justify-between border-b border-black/[0.04] dark:border-white/[0.08]">
             <div class="flex items-center gap-2.5">
                 <img src="favicon.ico" alt="Étel +" class="w-9 h-9 rounded-2xl shadow-sm object-cover bg-white dark:bg-ios-darkCard">
                 <div>
@@ -368,7 +368,7 @@
                 <button onclick="logout()" class="w-full py-3 rounded-2xl bg-ios-red text-white text-xs font-bold active:scale-[0.98] transition">
                     Kijelentkezés (token törlése)
                 </button>
-                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.7 • Adatvédelem-fókuszú PWA</p>
+                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.8 • Adatvédelem-fókuszú PWA</p>
             </section>
         </main>
 
@@ -582,7 +582,7 @@
             const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             document.documentElement.classList.toggle('dark', isDark);
             const meta = document.getElementById('theme-color-meta');
-            if (meta) meta.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+            if (meta) meta.setAttribute('content', isDark ? '#0B132B' : '#F2F2F7');
         }
         syncSystemTheme();
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncSystemTheme);
@@ -593,7 +593,7 @@
                 short_name: 'Étel +',
                 start_url: 'index.html',
                 display: 'standalone',
-                background_color: '#F2F2F7',
+                background_color: '#0B132B',
                 theme_color: '#34C759',
                 description: 'Letisztult kalória-, fehérje- és kreatinkövető PWA GitHub szinkronizációval.',
                 icons: [
