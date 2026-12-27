@@ -82,6 +82,30 @@
             to { opacity: 1; transform: scale(1); }
         }
         .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+
+        /* Egységes iOS/mobil input + select magasság és nyíl */
+        .ios-field {
+            height: 44px;
+            line-height: 44px;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+        select.ios-select {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 44px;
+            line-height: 1.2;
+            padding-top: 0;
+            padding-bottom: 0;
+            padding-right: 2rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.65rem center;
+            background-size: 15px 15px;
+        }
+        .dark select.ios-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        }
     </style>
 </head>
 <body class="bg-ios-bg text-slate-900 dark:bg-ios-darkBg dark:text-slate-100 transition-colors duration-200 min-h-screen antialiased selection:bg-ios-green/20">
@@ -183,7 +207,7 @@
                 </div>
             </section>
 
-            <!-- Kreatin kártya (alcím nélkül, csak a kapcsoló mutatja az állapotot) -->
+            <!-- Kreatin kártya -->
             <section onclick="toggleCreatine()" class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-soft dark:shadow-soft-dark cursor-pointer select-none active:scale-[0.99] transition">
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
@@ -344,7 +368,7 @@
                 <button onclick="logout()" class="w-full py-3 rounded-2xl bg-ios-red text-white text-xs font-bold active:scale-[0.98] transition">
                     Kijelentkezés (token törlése)
                 </button>
-                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.3 • Adatvédelem-fókuszú PWA</p>
+                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.4 • Adatvédelem-fókuszú PWA</p>
             </section>
         </main>
 
@@ -402,19 +426,19 @@
             </div>
 
             <form id="add-food-form" onsubmit="handleSaveFood(event)" class="space-y-3.5">
-                <div class="grid grid-cols-12 gap-2">
+                <div class="grid grid-cols-12 gap-2 items-end">
                     <div class="col-span-5 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Étel neve *</label>
-                        <input id="food-name" type="text" required placeholder="pl. Tojás" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="food-name" type="text" required placeholder="pl. Tojás" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                     <div class="col-span-3 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Menny.</label>
-                        <input id="food-qty" type="number" min="0" step="any" value="1" oninput="handleAutoScale('qty')" class="w-full min-w-0 px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="food-qty" type="number" min="0" step="any" value="1" oninput="handleAutoScale('qty')" class="ios-field w-full min-w-0 px-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                     <div class="col-span-4 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Egység</label>
-                        <select id="food-unit" data-prev-unit="adag" onchange="handleUnitChange()" class="w-full min-w-0 truncate px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
-                            <option value="g">g (gramm)</option>
+                        <select id="food-unit" data-prev-unit="adag" onchange="handleUnitChange()" class="ios-select w-full min-w-0 pl-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ios-green">
+                            <option value="g">g</option>
                             <option value="kg">kg</option>
                             <option value="ml">ml</option>
                             <option value="l">liter</option>
@@ -428,10 +452,10 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-3 gap-2 items-end">
                     <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kategória</label>
-                        <select id="food-category" class="w-full min-w-0 truncate px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <select id="food-category" class="ios-select w-full min-w-0 pl-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ios-green">
                             <option value="reggeli">Reggeli</option>
                             <option value="ebed">Ebéd</option>
                             <option value="vacsora">Vacsora</option>
@@ -440,11 +464,11 @@
                     </div>
                     <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-ios-blue mb-1">Fehérje (g)</label>
-                        <input id="food-protein" type="number" min="0" step="0.1" value="0" oninput="handleAutoScale('protein')" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                        <input id="food-protein" type="number" min="0" step="0.1" value="0" oninput="handleAutoScale('protein')" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
                     </div>
                     <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-ios-green mb-1">Kalória *</label>
-                        <input id="food-cal" type="number" min="0" step="any" required placeholder="kcal" oninput="handleAutoScale('calories')" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="food-cal" type="number" min="0" step="any" required placeholder="kcal" oninput="handleAutoScale('calories')" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                 </div>
 
@@ -484,19 +508,19 @@
             </div>
 
             <form id="template-form" onsubmit="handleSaveTemplate(event)" class="space-y-3.5">
-                <div class="grid grid-cols-12 gap-2">
+                <div class="grid grid-cols-12 gap-2 items-end">
                     <div class="col-span-5 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sablon neve *</label>
-                        <input id="tpl-name" type="text" required placeholder="pl. Tojás" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="tpl-name" type="text" required placeholder="pl. Tojás" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                     <div class="col-span-3 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Menny.</label>
-                        <input id="tpl-qty" type="number" min="0" step="any" value="1" class="w-full min-w-0 px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="tpl-qty" type="number" min="0" step="any" value="1" class="ios-field w-full min-w-0 px-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                     <div class="col-span-4 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Egység</label>
-                        <select id="tpl-unit" class="w-full min-w-0 truncate px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
-                            <option value="g">g (gramm)</option>
+                        <select id="tpl-unit" class="ios-select w-full min-w-0 pl-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ios-green">
+                            <option value="g">g</option>
                             <option value="kg">kg</option>
                             <option value="ml">ml</option>
                             <option value="l">liter</option>
@@ -510,10 +534,10 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-3 gap-2 items-end">
                     <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Alap kategória</label>
-                        <select id="tpl-category" class="w-full min-w-0 truncate px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <select id="tpl-category" class="ios-select w-full min-w-0 pl-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ios-green">
                             <option value="reggeli">Reggeli</option>
                             <option value="ebed">Ebéd</option>
                             <option value="vacsora">Vacsora</option>
@@ -522,11 +546,11 @@
                     </div>
                     <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-ios-blue mb-1">Fehérje (g)</label>
-                        <input id="tpl-protein" type="number" min="0" step="0.1" value="0" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                        <input id="tpl-protein" type="number" min="0" step="0.1" value="0" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
                     </div>
                     <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-ios-green mb-1">Kalória *</label>
-                        <input id="tpl-cal" type="number" min="0" step="any" required placeholder="kcal" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="tpl-cal" type="number" min="0" step="any" required placeholder="kcal" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                 </div>
 
@@ -839,6 +863,9 @@
         function round1(val) {
             return Math.round((Number(val) || 0) * 10) / 10;
         }
+        function round3(val) {
+            return Math.round((Number(val) || 0) * 1000) / 1000;
+        }
 
         function deleteFood(id) {
             const log = getDayLog(currentDateStr);
@@ -885,19 +912,22 @@
                 protEl.value = round1(baseRatio.protein * factor);
             } else if (changedField === 'calories' && !isNaN(cal) && cal >= 0 && baseRatio.calories > 0) {
                 const factor = cal / baseRatio.calories;
-                qtyEl.value = round1(baseRatio.qty * factor);
+                qtyEl.value = round3(baseRatio.qty * factor);
                 protEl.value = round1(baseRatio.protein * factor);
             } else if (changedField === 'protein' && !isNaN(prot) && prot >= 0 && baseRatio.protein > 0) {
                 const factor = prot / baseRatio.protein;
-                qtyEl.value = round1(baseRatio.qty * factor);
+                qtyEl.value = round3(baseRatio.qty * factor);
                 calEl.value = Math.round(baseRatio.calories * factor);
             }
         }
 
-        // Egységváltás kezelése (g <-> kg, ml <-> l)
+        // Egységváltás kezelése (g <-> kg, ml <-> l) és teljes újraszámolás
         function handleUnitChange() {
             const unitEl = document.getElementById('food-unit');
             const qtyEl = document.getElementById('food-qty');
+            const calEl = document.getElementById('food-cal');
+            const protEl = document.getElementById('food-protein');
+
             const newUnit = unitEl.value;
             const prevUnit = unitEl.dataset.prevUnit || newUnit;
             unitEl.dataset.prevUnit = newUnit;
@@ -905,14 +935,20 @@
             const prevMeta = UNIT_FAMILY[prevUnit];
             const nextMeta = UNIT_FAMILY[newUnit];
             const currentQty = parseFloat(qtyEl.value);
+            const currentCal = parseFloat(calEl.value) || 0;
+            const currentProt = parseFloat(protEl.value) || 0;
 
             if (prevMeta && nextMeta && prevMeta.group === nextMeta.group && !isNaN(currentQty) && currentQty > 0) {
                 const ratio = prevMeta.factor / nextMeta.factor;
-                const scaledQty = round1(currentQty * ratio);
+                const scaledQty = round3(currentQty * ratio);
                 qtyEl.value = scaledQty;
+
                 if (baseRatio && baseRatio.qty > 0) {
                     baseRatio.qty = baseRatio.qty * ratio;
+                } else if (currentCal > 0 || currentProt > 0) {
+                    setBaseRatio(scaledQty, currentCal, currentProt);
                 }
+
                 if (document.getElementById('auto-scale-checkbox').checked) {
                     handleAutoScale('qty');
                 }
@@ -1017,7 +1053,7 @@
                 name: document.getElementById('food-name').value.trim(),
                 qty,
                 unit,
-                amount: `${round1(qty)} ${unit}`,
+                amount: `${round3(qty)} ${unit}`,
                 category: document.getElementById('food-category').value,
                 calories: Math.round(Number(document.getElementById('food-cal').value) || 0),
                 protein: round1(Number(document.getElementById('food-protein').value) || 0)
@@ -1066,7 +1102,7 @@
                 <div onclick="openTemplateModal(${idx})" class="py-3 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-50 dark:active:bg-ios-darkSub/50 rounded-xl px-1 -mx-1 transition">
                     <div class="min-w-0">
                         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(tpl.name)}</p>
-                        <p class="text-xs text-slate-400">${round1(tpl.qty || 1)} ${escapeHtml(tpl.unit || 'adag')} • ${Math.round(tpl.calories)} kcal</p>
+                        <p class="text-xs text-slate-400">${round3(tpl.qty || 1)} ${escapeHtml(tpl.unit || 'adag')} • ${Math.round(tpl.calories)} kcal</p>
                     </div>
                     <div class="flex items-center gap-2 flex-shrink-0">
                         <span class="text-xs font-bold text-ios-blue whitespace-nowrap">${round1(tpl.protein)} g fehérje</span>
