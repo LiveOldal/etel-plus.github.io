@@ -7,16 +7,6 @@
     "2026-12-27": {
       "meals": [
         {
-          "id": "f_1798396982724_qfjt",
-          "name": "Tojás",
-          "qty": 1,
-          "unit": "db",
-          "amount": "1 db",
-          "category": "reggeli",
-          "calories": 75,
-          "protein": 6.3
-        },
-        {
           "id": "f_1798396988764_2wrd",
           "name": "Banán",
           "qty": 1,
