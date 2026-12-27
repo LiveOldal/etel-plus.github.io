@@ -41,14 +41,6 @@
       "calories": 145,
       "protein": 13,
       "category": "nasi"
-    },
-    {
-      "name": "Kávé tejjel",
-      "qty": 1,
-      "unit": "csésze",
-      "calories": 45,
-      "protein": 2.5,
-      "category": "reggeli"
     }
   ]
 }
