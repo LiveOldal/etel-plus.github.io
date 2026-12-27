@@ -4,5 +4,7 @@
     "protein": 100
   },
   "days": {},
-  "creatine": {}
+  "creatine": {
+    "2026-12-27": true
+  }
 }
