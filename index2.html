@@ -146,7 +146,7 @@
                         </div>
                     </div>
 
-                    <!-- Részletes fehérje számok (whitespace-nowrap, hogy mobilon se törjön el) -->
+                    <!-- Részletes fehérje számok -->
                     <div class="flex-1 min-w-0 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-1.5 min-w-0">
@@ -183,17 +183,14 @@
                 </div>
             </section>
 
-            <!-- Kreatin kártya -->
+            <!-- Kreatin kártya (alcím nélkül, csak a kapcsoló mutatja az állapotot) -->
             <section onclick="toggleCreatine()" class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-soft dark:shadow-soft-dark cursor-pointer select-none active:scale-[0.99] transition">
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <div id="creatine-icon-wrap" class="w-10 h-10 rounded-2xl bg-ios-purple/10 text-ios-purple flex items-center justify-center transition">
                             <i data-lucide="pill" class="w-5 h-5"></i>
                         </div>
-                        <div>
-                            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Kreatin</h2>
-                            <p id="creatine-text" class="text-xs font-medium text-slate-500 dark:text-slate-400">Nincs beszedve (hamis)</p>
-                        </div>
+                        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Kreatin</h2>
                     </div>
                     <div id="creatine-switch" class="w-12 h-7 rounded-full bg-slate-200 dark:bg-ios-darkSub p-1 transition-colors flex items-center flex-shrink-0">
                         <div id="creatine-knob" class="w-5 h-5 rounded-full bg-white shadow-sm transition-transform"></div>
@@ -211,7 +208,7 @@
         <!-- =================================================================== -->
         <main id="tab-templates" class="px-4 pt-4 space-y-4 hidden animate-fade-in">
             <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-slate-900 dark:text-white">Gyors sablonok</h2>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Itt felvehetsz, módosíthatsz és törölhetsz sablonokat.</p>
@@ -347,7 +344,7 @@
                 <button onclick="logout()" class="w-full py-3 rounded-2xl bg-ios-red text-white text-xs font-bold active:scale-[0.98] transition">
                     Kijelentkezés (token törlése)
                 </button>
-                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.2 • Adatvédelem-fókuszú PWA</p>
+                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.3 • Adatvédelem-fókuszú PWA</p>
             </section>
         </main>
 
@@ -405,24 +402,24 @@
             </div>
 
             <form id="add-food-form" onsubmit="handleSaveFood(event)" class="space-y-3.5">
-                <div class="grid grid-cols-12 gap-2.5">
-                    <div class="col-span-6">
+                <div class="grid grid-cols-12 gap-2">
+                    <div class="col-span-5 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Étel neve *</label>
-                        <input id="food-name" type="text" required placeholder="pl. Tojás" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="food-name" type="text" required placeholder="pl. Tojás" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
-                    <div class="col-span-3">
+                    <div class="col-span-3 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Menny.</label>
-                        <input id="food-qty" type="number" min="0" step="any" value="1" oninput="handleAutoScale('qty')" class="w-full px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="food-qty" type="number" min="0" step="any" value="1" oninput="handleAutoScale('qty')" class="w-full min-w-0 px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
-                    <div class="col-span-3">
+                    <div class="col-span-4 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Egység</label>
-                        <select id="food-unit" class="w-full px-2 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
-                            <option value="g">g</option>
+                        <select id="food-unit" data-prev-unit="adag" onchange="handleUnitChange()" class="w-full min-w-0 truncate px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                            <option value="g">g (gramm)</option>
                             <option value="kg">kg</option>
                             <option value="ml">ml</option>
                             <option value="l">liter</option>
-                            <option value="evőkanál">evők.</option>
-                            <option value="teáskanál">teásk.</option>
+                            <option value="evőkanál">evőkanál</option>
+                            <option value="teáskanál">teáskanál</option>
                             <option value="tányér">tányér</option>
                             <option value="db">db</option>
                             <option value="csésze">csésze</option>
@@ -431,27 +428,27 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kategória</label>
-                        <select id="food-category" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <select id="food-category" class="w-full min-w-0 truncate px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                             <option value="reggeli">Reggeli</option>
                             <option value="ebed">Ebéd</option>
                             <option value="vacsora">Vacsora</option>
                             <option value="nasi">Nasi</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-ios-blue mb-1">Fehérje (g)</label>
-                        <input id="food-protein" type="number" min="0" step="0.1" value="0" oninput="handleAutoScale('protein')" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                        <input id="food-protein" type="number" min="0" step="0.1" value="0" oninput="handleAutoScale('protein')" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-ios-green mb-1">Kalória *</label>
-                        <input id="food-cal" type="number" min="0" step="any" required placeholder="kcal" oninput="handleAutoScale('calories')" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="food-cal" type="number" min="0" step="any" required placeholder="kcal" oninput="handleAutoScale('calories')" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between pt-1 gap-2">
+                <div class="flex items-center justify-between pt-1 gap-2 flex-wrap">
                     <label class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
                         <input id="auto-scale-checkbox" type="checkbox" checked class="rounded text-ios-blue focus:ring-ios-blue">
                         Automatikus arányos számítás
@@ -487,24 +484,24 @@
             </div>
 
             <form id="template-form" onsubmit="handleSaveTemplate(event)" class="space-y-3.5">
-                <div class="grid grid-cols-12 gap-2.5">
-                    <div class="col-span-6">
+                <div class="grid grid-cols-12 gap-2">
+                    <div class="col-span-5 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sablon neve *</label>
-                        <input id="tpl-name" type="text" required placeholder="pl. Tojás" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="tpl-name" type="text" required placeholder="pl. Tojás" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
-                    <div class="col-span-3">
+                    <div class="col-span-3 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Menny.</label>
-                        <input id="tpl-qty" type="number" min="0" step="any" value="1" class="w-full px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="tpl-qty" type="number" min="0" step="any" value="1" class="w-full min-w-0 px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
-                    <div class="col-span-3">
+                    <div class="col-span-4 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Egység</label>
-                        <select id="tpl-unit" class="w-full px-2 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
-                            <option value="g">g</option>
+                        <select id="tpl-unit" class="w-full min-w-0 truncate px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                            <option value="g">g (gramm)</option>
                             <option value="kg">kg</option>
                             <option value="ml">ml</option>
                             <option value="l">liter</option>
-                            <option value="evőkanál">evők.</option>
-                            <option value="teáskanál">teásk.</option>
+                            <option value="evőkanál">evőkanál</option>
+                            <option value="teáskanál">teáskanál</option>
                             <option value="tányér">tányér</option>
                             <option value="db">db</option>
                             <option value="csésze">csésze</option>
@@ -513,23 +510,23 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Alap kategória</label>
-                        <select id="tpl-category" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <select id="tpl-category" class="w-full min-w-0 truncate px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                             <option value="reggeli">Reggeli</option>
                             <option value="ebed">Ebéd</option>
                             <option value="vacsora">Vacsora</option>
                             <option value="nasi">Nasi</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-ios-blue mb-1">Fehérje (g)</label>
-                        <input id="tpl-protein" type="number" min="0" step="0.1" value="0" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                        <input id="tpl-protein" type="number" min="0" step="0.1" value="0" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-ios-green mb-1">Kalória *</label>
-                        <input id="tpl-cal" type="number" min="0" step="any" required placeholder="kcal" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="tpl-cal" type="number" min="0" step="any" required placeholder="kcal" class="w-full min-w-0 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                 </div>
 
@@ -599,6 +596,13 @@
             { id: 'vacsora', title: 'Vacsora', icon: 'moon', color: 'text-indigo-500 bg-indigo-500/10' },
             { id: 'nasi', title: 'Nasi / Snack', icon: 'apple', color: 'text-rose-500 bg-rose-500/10' }
         ];
+
+        const UNIT_FAMILY = {
+            g: { group: 'mass', factor: 1 },
+            kg: { group: 'mass', factor: 1000 },
+            ml: { group: 'vol', factor: 1 },
+            l: { group: 'vol', factor: 1000 }
+        };
 
         let state = {
             goals: { calories: 2000, protein: 120 },
@@ -776,7 +780,6 @@
 
             // Kreatin UI
             const taken = Boolean(log.creatine);
-            document.getElementById('creatine-text').textContent = taken ? 'Beszedve (igaz)' : 'Nincs beszedve (hamis)';
             const sw = document.getElementById('creatine-switch');
             const knob = document.getElementById('creatine-knob');
             sw.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center flex-shrink-0 ${taken ? 'bg-ios-purple' : 'bg-slate-200 dark:bg-ios-darkSub'}`;
@@ -891,6 +894,31 @@
             }
         }
 
+        // Egységváltás kezelése (g <-> kg, ml <-> l)
+        function handleUnitChange() {
+            const unitEl = document.getElementById('food-unit');
+            const qtyEl = document.getElementById('food-qty');
+            const newUnit = unitEl.value;
+            const prevUnit = unitEl.dataset.prevUnit || newUnit;
+            unitEl.dataset.prevUnit = newUnit;
+
+            const prevMeta = UNIT_FAMILY[prevUnit];
+            const nextMeta = UNIT_FAMILY[newUnit];
+            const currentQty = parseFloat(qtyEl.value);
+
+            if (prevMeta && nextMeta && prevMeta.group === nextMeta.group && !isNaN(currentQty) && currentQty > 0) {
+                const ratio = prevMeta.factor / nextMeta.factor;
+                const scaledQty = round1(currentQty * ratio);
+                qtyEl.value = scaledQty;
+                if (baseRatio && baseRatio.qty > 0) {
+                    baseRatio.qty = baseRatio.qty * ratio;
+                }
+                if (document.getElementById('auto-scale-checkbox').checked) {
+                    handleAutoScale('qty');
+                }
+            }
+        }
+
         // Étel modál megnyitása (új vagy szerkesztés)
         function openAddModal(category = 'reggeli') {
             editingFoodId = null;
@@ -903,7 +931,9 @@
             document.getElementById('add-food-form').reset();
             document.getElementById('food-category').value = category;
             document.getElementById('food-qty').value = 1;
-            document.getElementById('food-unit').value = 'adag';
+            const unitEl = document.getElementById('food-unit');
+            unitEl.value = 'adag';
+            unitEl.dataset.prevUnit = 'adag';
             document.getElementById('food-protein').value = 0;
             document.getElementById('auto-scale-checkbox').checked = true;
             renderQuickTemplates();
@@ -925,7 +955,9 @@
 
             document.getElementById('food-name').value = item.name;
             document.getElementById('food-qty').value = item.qty || 1;
-            document.getElementById('food-unit').value = item.unit || 'adag';
+            const unitEl = document.getElementById('food-unit');
+            unitEl.value = item.unit || 'adag';
+            unitEl.dataset.prevUnit = unitEl.value;
             document.getElementById('food-category').value = item.category || 'reggeli';
             document.getElementById('food-cal').value = item.calories;
             document.getElementById('food-protein').value = item.protein;
@@ -958,7 +990,7 @@
             container.innerHTML = state.customFoods.map((tpl, idx) => `
                 <button type="button" onclick="applyTemplate(${idx})" class="flex-shrink-0 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-left hover:bg-ios-green/15 active:scale-95 transition">
                     <p class="text-xs font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">${escapeHtml(tpl.name)}</p>
-                    <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">${round1(tpl.protein)}g F • ${Math.round(tpl.calories)} kcal</p>
+                    <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">${round1(tpl.protein)} g fehérje • ${Math.round(tpl.calories)} kcal</p>
                 </button>
             `).join('');
         }
@@ -968,7 +1000,9 @@
             if (!tpl) return;
             document.getElementById('food-name').value = tpl.name;
             document.getElementById('food-qty').value = tpl.qty || 1;
-            document.getElementById('food-unit').value = tpl.unit || 'adag';
+            const unitEl = document.getElementById('food-unit');
+            unitEl.value = tpl.unit || 'adag';
+            unitEl.dataset.prevUnit = unitEl.value;
             document.getElementById('food-cal').value = tpl.calories;
             document.getElementById('food-protein').value = tpl.protein || 0;
             if (tpl.category) document.getElementById('food-category').value = tpl.category;
@@ -1035,7 +1069,7 @@
                         <p class="text-xs text-slate-400">${round1(tpl.qty || 1)} ${escapeHtml(tpl.unit || 'adag')} • ${Math.round(tpl.calories)} kcal</p>
                     </div>
                     <div class="flex items-center gap-2 flex-shrink-0">
-                        <span class="text-xs font-bold text-ios-blue whitespace-nowrap">${round1(tpl.protein)} g F</span>
+                        <span class="text-xs font-bold text-ios-blue whitespace-nowrap">${round1(tpl.protein)} g fehérje</span>
                         <button onclick="event.stopPropagation(); deleteTemplate(${idx})" aria-label="Sablon törlése" class="p-1.5 rounded-lg text-slate-400 hover:text-ios-red hover:bg-ios-red/10 transition">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
