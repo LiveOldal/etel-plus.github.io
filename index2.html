@@ -1,923 +1,978 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="hu" class="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Étel +" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <link rel="apple-touch-icon" href="favicon.ico" />
-  <title>Étel +</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #16a34a;
-      --accent-soft: #dcfce7;
-      --ring-bg: #eef2f6;
-      --creatine: #0ea5e9;
-      --creatine-soft: #e0f2fe;
-      --food-icon-bg: #fef3c7;
-      --food-icon: #d97706;
-      --danger: #ef4444;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
-    body.dark {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #22c55e;
-      --accent-soft: rgba(34, 197, 94, 0.16);
-      --ring-bg: #334155;
-      --creatine: #38bdf8;
-      --creatine-soft: rgba(56, 189, 248, 0.16);
-      --food-icon-bg: rgba(245, 158, 11, 0.18);
-      --food-icon: #fbbf24;
-      --danger: #f87171;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 92px;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Étel +</title>
 
-    /* Fejléc */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--bg);
-      padding: 14px 16px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .brand-text h1 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.1; letter-spacing: -0.3px; }
-    .brand-text h1 span { color: var(--accent); }
-    .brand-text p { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-weight: 500; }
+    <!-- PWA és Apple-stílusú meta tagek -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Étel +">
+    <meta name="theme-color" content="#F2F2F7" id="theme-color-meta">
+    <meta name="description" content="Letisztult, reklámmentes kalória-, fehérje- és kreatinkövető PWA GitHub szinkronizációval.">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="favicon.ico">
 
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .pill-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 99px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: var(--shadow);
-    }
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-    }
-    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-    .sync-dot.syncing { background: #f59e0b; }
-    .sync-dot.error { background: var(--danger); }
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        ios: {
+                            bg: '#F2F2F7',
+                            card: '#FFFFFF',
+                            darkBg: '#000000',
+                            darkCard: '#1C1C1E',
+                            darkSub: '#2C2C2E',
+                            green: '#34C759',
+                            blue: '#007AFF',
+                            orange: '#FF9500',
+                            purple: '#AF52DE',
+                            red: '#FF3B30',
+                            teal: '#30B0C7'
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.04)',
+                        'soft-dark': '0 4px 20px rgba(0, 0, 0, 0.4)',
+                        'fab': '0 8px 24px rgba(52, 199, 89, 0.35)'
+                    }
+                }
+            }
+        }
+    </script>
 
-    main { max-width: 560px; margin: 0 auto; padding: 14px 16px; }
-    .tab { display: none; }
-    .tab.active { display: block; }
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    .card {
-      background: var(--card);
-      border-radius: 22px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
+    <!-- Lucide ikonok -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    /* Dátumválasztó */
-    .date-card {
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-    }
-    .date-arrow {
-      width: 36px;
-      height: 36px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 22px;
-      cursor: pointer;
-      border-radius: 10px;
-    }
-    .date-arrow:active { background: var(--bg); }
-    .date-title { font-size: 16px; font-weight: 700; }
-    .date-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
-
-    /* Összesítő kártya */
-    .summary-top {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-    .ring-wrap { position: relative; width: 132px; height: 132px; flex-shrink: 0; }
-    .ring-wrap svg { transform: rotate(-90deg); width: 132px; height: 132px; }
-    .ring-center {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .ring-val { font-size: 28px; font-weight: 800; line-height: 1.05; letter-spacing: -0.5px; }
-    .ring-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
-
-    .summary-stats { flex: 1; }
-    .s-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
-    .s-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; }
-    .s-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .s-val { font-weight: 700; }
-    .s-divider { height: 1px; background: var(--border); margin: 10px 0; }
-    .s-progress { display: flex; justify-content: space-between; font-size: 13px; }
-    .s-progress span:first-child { color: var(--muted); }
-    .s-progress span:last-child { color: var(--accent); font-weight: 700; }
-
-    .macro-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-    .macro-head span:last-child { color: var(--muted); font-weight: 500; font-size: 13px; }
-    .bar-bg { height: 8px; background: var(--ring-bg); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
-
-    /* Kreatin kártya (a kép Vízfogyasztás stílusában) */
-    .creatine-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .creatine-left { display: flex; align-items: center; gap: 12px; }
-    .circle-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .circle-icon.creatine { background: var(--creatine-soft); color: var(--creatine); }
-    .circle-icon.food { background: var(--food-icon-bg); color: var(--food-icon); }
-    .card-title-sm { font-size: 16px; font-weight: 700; margin: 0; }
-    .card-sub-sm { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
-
-    .creatine-btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      background: var(--bg);
-      color: var(--muted);
-      transition: all 0.2s;
-    }
-    .creatine-btn.on {
-      background: var(--creatine);
-      color: #fff;
-    }
-
-    /* Ételek kártya (a kép Reggeli stílusában) */
-    .meals-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .meals-left { display: flex; align-items: center; gap: 12px; }
-    .add-pill-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .food-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-top: 1px solid var(--border);
-    }
-    .food-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .food-qty {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 8px;
-      border-radius: 99px;
-    }
-    .food-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .del-btn {
-      background: transparent;
-      border: none;
-      color: var(--danger);
-      font-size: 18px;
-      padding: 6px;
-      cursor: pointer;
-    }
-    .empty { color: var(--muted); font-size: 14px; padding: 6px 0 2px; }
-
-    /* Trendek */
-    .chart {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      height: 140px;
-      gap: 8px;
-      padding-top: 14px;
-    }
-    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .chart-bar { width: 100%; max-width: 30px; border-radius: 6px 6px 0 0; min-height: 4px; }
-    .chart-lbl { font-size: 11px; color: var(--muted); margin-top: 6px; }
-    .creatine-dots { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
-    .c-dot-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
-    .c-dot {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--ring-bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-    }
-    .c-dot.taken { background: var(--creatine); }
-
-    /* Form elemek */
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    input[type="text"], input[type="number"], select {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 15px;
-      margin-bottom: 12px;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--accent); }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-name-qty { display: grid; grid-template-columns: 1.4fr 0.7fr 0.9fr; gap: 8px; }
-    .btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn.secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); margin-top: 8px; }
-    .btn.danger { background: var(--danger); margin-top: 8px; }
-
-    /* Alsó navigáció */
-    nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 68px;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      display: flex;
-      z-index: 15;
-    }
-    nav button {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-    }
-    nav button.active { color: var(--accent); }
-    nav .ico { font-size: 19px; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 560px;
-      background: var(--card);
-      border-radius: 24px 24px 0 0;
-      padding: 20px 18px 28px;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-head h3 { margin: 0; font-size: 17px; }
-    .quick-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .chip {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 99px;
-      padding: 6px 12px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-  </style>
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .ring-progress {
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+        }
+        .bar-progress {
+            transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    </style>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <div class="brand-icon">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-        </svg>
-      </div>
-      <div class="brand-text">
-        <h1>Étel <span>+</span></h1>
-        <p>Napi napló</p>
-      </div>
+<body class="bg-ios-bg text-slate-900 dark:bg-ios-darkBg dark:text-slate-100 transition-colors duration-200 min-h-screen antialiased selection:bg-ios-green/20">
+
+    <!-- Értesítési üzenetsáv (Toast) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Fő alkalmazás konténer -->
+    <div class="max-w-lg mx-auto min-h-screen flex flex-col relative pb-28">
+
+        <!-- Felső fejléc -->
+        <header class="sticky top-0 z-30 bg-ios-bg/85 dark:bg-ios-darkBg/85 backdrop-blur-xl px-5 pt-5 pb-3 flex items-center justify-between border-b border-black/[0.04] dark:border-white/[0.06]">
+            <div class="flex items-center gap-2.5">
+                <img src="favicon.ico" alt="Étel +" class="w-9 h-9 rounded-2xl shadow-sm object-cover bg-white dark:bg-ios-darkCard">
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight leading-none">Étel <span class="text-ios-green">+</span></h1>
+                    <p id="header-subtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Napi napló</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="header-sync-btn" onclick="syncWithGitHub('push')" title="Gyors mentés GitHubra" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white dark:bg-ios-darkCard text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-soft dark:shadow-soft-dark hover:opacity-80 active:scale-95 transition">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-ios-green"></span>
+                    <span id="sync-label">Mentés</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- =================================================================== -->
+        <!-- 1. FÜL: NAPLÓ (Főoldal)                                             -->
+        <!-- =================================================================== -->
+        <main id="tab-diary" class="px-4 pt-4 space-y-4 animate-fade-in">
+
+            <!-- Dátumválasztó kártya -->
+            <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-2 flex items-center justify-between shadow-soft dark:shadow-soft-dark">
+                <button onclick="changeDate(-1)" aria-label="Előző nap" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-ios-darkSub active:scale-95 transition text-slate-600 dark:text-slate-300">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <div class="flex flex-col items-center">
+                    <button onclick="goToToday()" class="flex items-center gap-1.5 px-3 py-1 rounded-xl hover:bg-slate-100 dark:hover:bg-ios-darkSub transition">
+                        <span id="current-date-label" class="text-sm font-bold text-slate-900 dark:text-white">Ma</span>
+                        <span id="today-badge" class="hidden text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-ios-green/15 text-ios-green">Ma</span>
+                    </button>
+                    <span id="current-date-full" class="text-[11px] font-medium text-slate-400"></span>
+                </div>
+                <button onclick="changeDate(1)" aria-label="Következő nap" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-ios-darkSub active:scale-95 transition text-slate-600 dark:text-slate-300">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Összefoglaló kártya: Kalóriagyűrű és Fehérje -->
+            <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark space-y-5">
+                <div class="flex items-center justify-between gap-4">
+                    <!-- SVG Kalóriagyűrű -->
+                    <div class="relative w-36 h-36 flex-shrink-0 flex items-center justify-center">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="11" class="text-slate-100 dark:text-ios-darkSub" />
+                            <circle id="calorie-ring" cx="60" cy="60" r="50" fill="none" stroke="#34C759" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.159" stroke-dashoffset="314.159" class="ring-progress" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="cal-remaining" class="text-2xl font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">2000</span>
+                            <span id="cal-remaining-label" class="text-[11px] font-medium text-slate-400 mt-1">kcal hátra</span>
+                        </div>
+                    </div>
+
+                    <!-- Részletes kalória számok -->
+                    <div class="flex-1 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-ios-green"></span>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Elfogyasztott</span>
+                            </div>
+                            <span id="cal-consumed" class="text-sm font-bold text-slate-900 dark:text-white">0 kcal</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Napi cél</span>
+                            </div>
+                            <span id="cal-goal" class="text-sm font-bold text-slate-900 dark:text-white">2000 kcal</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 dark:border-ios-darkSub">
+                            <div class="flex items-center justify-between text-[11px] font-semibold">
+                                <span class="text-slate-400">Haladás</span>
+                                <span id="cal-percent" class="text-ios-green">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fehérje progress bar -->
+                <div class="pt-4 border-t border-slate-100 dark:border-ios-darkSub space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-700 dark:text-slate-200">Fehérje</span>
+                        <span id="text-protein" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">0 / 120 g</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 dark:bg-ios-darkSub rounded-full overflow-hidden">
+                        <div id="bar-protein" class="h-full bg-ios-blue rounded-full bar-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kreatin kártya (ételbeviteltől független, igaz/hamis) -->
+            <section onclick="toggleCreatine()" class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-soft dark:shadow-soft-dark cursor-pointer select-none active:scale-[0.99] transition">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="creatine-icon-wrap" class="w-10 h-10 rounded-2xl bg-ios-purple/10 text-ios-purple flex items-center justify-center transition">
+                            <i data-lucide="pill" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Kreatin</h2>
+                            <p id="creatine-text" class="text-xs font-medium text-slate-500 dark:text-slate-400">Nincs beszedve (hamis)</p>
+                        </div>
+                    </div>
+                    <div id="creatine-switch" class="w-12 h-7 rounded-full bg-slate-200 dark:bg-ios-darkSub p-1 transition-colors flex items-center">
+                        <div id="creatine-knob" class="w-5 h-5 rounded-full bg-white shadow-sm transition-transform"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Étkezési kategóriák listája -->
+            <div id="meals-container" class="space-y-3"></div>
+
+        </main>
+
+        <!-- =================================================================== -->
+        <!-- 2. FÜL: STATISZTIKA / TRENDEK                                       -->
+        <!-- =================================================================== -->
+        <main id="tab-stats" class="px-4 pt-4 space-y-4 hidden animate-fade-in">
+            <!-- 7 napos kalória oszlopdiagram -->
+            <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white">Elmúlt 7 nap kalóriái</h2>
+                        <p id="stats-goal-label" class="text-xs text-slate-500 dark:text-slate-400">Napi cél: 2000 kcal</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-ios-green/10 text-ios-green text-xs font-bold">Trend</span>
+                </div>
+                <div class="relative h-48 pt-6 pb-2 flex items-end justify-between gap-2" id="stats-chart"></div>
+            </section>
+
+            <!-- Átlagok kártyák -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-soft dark:shadow-soft-dark">
+                    <span class="text-xs font-medium text-slate-400">7 napos átlag</span>
+                    <p id="stats-avg-cal" class="text-2xl font-extrabold mt-1 text-slate-900 dark:text-white">0 kcal</p>
+                    <span class="text-[11px] font-semibold text-ios-green">kalória / nap</span>
+                </div>
+                <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-soft dark:shadow-soft-dark">
+                    <span class="text-xs font-medium text-slate-400">Átlagos fehérje</span>
+                    <p id="stats-avg-protein" class="text-2xl font-extrabold mt-1 text-ios-blue">0 g</p>
+                    <span class="text-[11px] font-semibold text-slate-400">fehérje / nap</span>
+                </div>
+            </div>
+
+            <!-- 7 napos kreatin követés -->
+            <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Kreatin (elmúlt 7 nap)</h2>
+                <div id="stats-creatine-row" class="flex items-center justify-between gap-2 pt-1"></div>
+            </section>
+        </main>
+
+        <!-- =================================================================== -->
+        <!-- 3. FÜL: BEÁLLÍTÁSOK / GITHUB                                        -->
+        <!-- =================================================================== -->
+        <main id="tab-settings" class="px-4 pt-4 space-y-4 hidden animate-fade-in">
+
+            <!-- Napi célok -->
+            <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-ios-green/15 text-ios-green flex items-center justify-center">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                    </div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Napi célok</h2>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kalória (kcal)</label>
+                        <input id="goal-calories" type="number" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-green">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fehérje (g)</label>
+                        <input id="goal-protein" type="number" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                    </div>
+                </div>
+                <button onclick="saveGoals()" class="w-full py-3 rounded-2xl bg-ios-green text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+                    Célok mentése
+                </button>
+            </section>
+
+            <!-- GitHub Szinkronizáció -->
+            <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center">
+                            <i data-lucide="github" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">GitHub Szinkronizáció</h2>
+                            <p class="text-[11px] text-slate-400">LiveOldal/etel-plus.github.io • adatok.txt</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-ios-green/15 text-ios-green text-[10px] font-bold">Aktív</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="syncWithGitHub('push')" class="py-3 px-3 rounded-2xl bg-ios-blue text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                        Mentés GitHubra
+                    </button>
+                    <button onclick="syncWithGitHub('pull')" class="py-3 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <i data-lucide="cloud-download" class="w-4 h-4"></i>
+                        Betöltés GitHubról
+                    </button>
+                </div>
+                <p id="gh-last-sync" class="text-[11px] text-center text-slate-400">Utolsó szinkronizáció: még nem történt</p>
+            </section>
+
+            <!-- Kijelentkezés & Mentés -->
+            <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Biztonsági mentés & Fiók</h2>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="exportJSON()" class="py-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        JSON Export
+                    </button>
+                    <label class="py-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        JSON Import
+                        <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden">
+                    </label>
+                </div>
+                <button onclick="logout()" class="w-full py-3 rounded-2xl bg-ios-red text-white text-xs font-bold active:scale-[0.98] transition">
+                    Kijelentkezés (token törlése)
+                </button>
+                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.0 • Adatvédelem-fókuszú PWA</p>
+            </section>
+        </main>
+
     </div>
-    <div class="header-actions">
-      <button class="pill-btn" id="saveHeaderBtn" title="Mentés GitHubra">
-        <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">Mentés</span>
-      </button>
-      <button class="icon-btn" id="themeBtn" aria-label="Téma váltása">☾</button>
+
+    <!-- =================================================================== -->
+    <!-- FIX ALSÓ NAVIGÁCIÓS SÁV + LEBEGŐ "+" GOMB                           -->
+    <!-- =================================================================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/85 dark:bg-ios-darkCard/85 backdrop-blur-xl border-t border-black/[0.06] dark:border-white/[0.08] pb-safe">
+        <div class="max-w-lg mx-auto px-6 h-16 flex items-center justify-between relative">
+            <button onclick="switchTab('diary')" id="nav-diary" class="flex flex-col items-center justify-center gap-1 w-20 text-ios-green transition">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Napló</span>
+            </button>
+
+            <button onclick="openAddModal('reggeli')" aria-label="Új étel hozzáadása" class="w-14 h-14 -mt-7 rounded-full bg-ios-green text-white shadow-fab flex items-center justify-center active:scale-90 hover:brightness-105 transition border-4 border-ios-bg dark:border-ios-darkBg">
+                <i data-lucide="plus" class="w-7 h-7 stroke-[2.8]"></i>
+            </button>
+
+            <div class="flex items-center">
+                <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-400 transition">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Trendek</span>
+                </button>
+                <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-1 w-16 text-slate-400 transition">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Beállítás</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- MODÁLIS ABLAK: ÚJ ÉTEL HOZZÁADÁSA                                   -->
+    <!-- =================================================================== -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm">
+        <div class="w-full max-w-lg bg-white dark:bg-ios-darkCard rounded-t-[2rem] sm:rounded-[2rem] p-5 max-h-[90vh] overflow-y-auto no-scrollbar animate-slide-up shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Étel hozzáadása</h2>
+                <button onclick="closeAddModal()" aria-label="Bezárás" class="p-2 rounded-full bg-slate-100 dark:bg-ios-darkSub text-slate-500 active:scale-90 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Gyors sablonok és saját ételek -->
+            <div class="mb-4">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Gyors választás (Sablonok & Saját)</p>
+                <div id="quick-templates" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <form id="add-food-form" onsubmit="handleAddFood(event)" class="space-y-3.5">
+                <div class="grid grid-cols-12 gap-2.5">
+                    <div class="col-span-6">
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Étel neve *</label>
+                        <input id="food-name" type="text" required placeholder="pl. Csirkemell" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Menny.</label>
+                        <input id="food-qty" type="number" min="0" step="any" value="1" class="w-full px-2.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Egység</label>
+                        <select id="food-unit" class="w-full px-2 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                            <option value="g">g</option>
+                            <option value="kg">kg</option>
+                            <option value="ml">ml</option>
+                            <option value="l">liter</option>
+                            <option value="evőkanál">evők.</option>
+                            <option value="teáskanál">teásk.</option>
+                            <option value="tányér">tányér</option>
+                            <option value="db">db</option>
+                            <option value="csésze">csésze</option>
+                            <option value="adag" selected>adag</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kategória</label>
+                        <select id="food-category" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                            <option value="reggeli">Reggeli</option>
+                            <option value="ebed">Ebéd</option>
+                            <option value="vacsora">Vacsora</option>
+                            <option value="nasi">Nasi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-ios-green mb-1">Kalória *</label>
+                        <input id="food-cal" type="number" min="0" required placeholder="kcal" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-ios-blue mb-1">Fehérje (g)</label>
+                        <input id="food-protein" type="number" min="0" step="0.1" value="0" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1 cursor-pointer">
+                    <input id="save-custom-checkbox" type="checkbox" checked class="rounded text-ios-green focus:ring-ios-green">
+                    Mentés a saját gyors sablonok közé
+                </label>
+
+                <button type="submit" class="w-full py-3.5 mt-2 rounded-2xl bg-ios-green text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+                    Hozzáadás a naplóhoz
+                </button>
+            </form>
+        </div>
     </div>
-  </header>
 
-  <main>
-    <!-- NAPLÓ FÜL -->
-    <section id="tab-diary" class="tab active">
-      <div class="card date-card">
-        <button class="date-arrow" id="prevDayBtn">‹</button>
-        <div>
-          <div class="date-title" id="dateTitle">Ma</div>
-          <div class="date-sub" id="dateSub"></div>
-        </div>
-        <button class="date-arrow" id="nextDayBtn">›</button>
-      </div>
+    <!-- =================================================================== -->
+    <!-- JAVASCRIPT LOGIKA                                                   -->
+    <!-- =================================================================== -->
+    <script>
+        const REPO = 'LiveOldal/etel-plus.github.io';
+        const FILE_PATH = 'adatok.txt';
+        const BRANCH = 'main';
+        const TOKEN_KEY = 'etel_plus_token';
+        const STORAGE_DATA = 'etel_plus_data_v1';
 
-      <div class="card">
-        <div class="summary-top">
-          <div class="ring-wrap">
-            <svg viewBox="0 0 132 132">
-              <circle cx="66" cy="66" r="54" fill="none" stroke="var(--ring-bg)" stroke-width="14" />
-              <circle id="calRing" cx="66" cy="66" r="54" fill="none" stroke="var(--accent)" stroke-width="14"
-                stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="339.29" />
-            </svg>
-            <div class="ring-center">
-              <div class="ring-val" id="calRemain">2000</div>
-              <div class="ring-sub">kcal hátra</div>
-            </div>
-          </div>
+        const token = localStorage.getItem(TOKEN_KEY);
+        if (!token) window.location.href = 'index.html';
 
-          <div class="summary-stats">
-            <div class="s-row">
-              <span class="s-label"><span class="s-dot" style="background: var(--accent);"></span>Elfogyasztott</span>
-              <span class="s-val" id="calEaten">0 kcal</span>
-            </div>
-            <div class="s-row">
-              <span class="s-label"><span class="s-dot" style="background: var(--border);"></span>Napi cél</span>
-              <span class="s-val" id="calGoalText">2000 kcal</span>
-            </div>
-            <div class="s-divider"></div>
-            <div class="s-progress">
-              <span>Haladás</span>
-              <span id="calPctText">0%</span>
-            </div>
-          </div>
-        </div>
+        // Automatikus rendszer témakövetés
+        function syncSystemTheme() {
+            const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.classList.toggle('dark', isDark);
+            const meta = document.getElementById('theme-color-meta');
+            if (meta) meta.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+        }
+        syncSystemTheme();
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncSystemTheme);
 
-        <div class="macro-head">
-          <span>Fehérje</span>
-          <span id="protText">0 / 120 g</span>
-        </div>
-        <div class="bar-bg"><div class="bar-fill" id="protBar" style="width: 0%;"></div></div>
-      </div>
-
-      <!-- KREATIN -->
-      <div class="card creatine-card" id="creatineToggleCard">
-        <div class="creatine-left">
-          <div class="circle-icon creatine">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-            </svg>
-          </div>
-          <div>
-            <p class="card-title-sm">Kreatin</p>
-            <p class="card-sub-sm" id="creatineStatusText">Nincs beszedve (hamis)</p>
-          </div>
-        </div>
-        <button type="button" class="creatine-btn" id="creatineBtn">Beszedés</button>
-      </div>
-
-      <!-- NAPI ÉTELEK -->
-      <div class="card">
-        <div class="meals-header">
-          <div class="meals-left">
-            <div class="circle-icon food">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
-                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
-                <line x1="6" y1="1" x2="6" y2="4"></line>
-                <line x1="10" y1="1" x2="10" y2="4"></line>
-                <line x1="14" y1="1" x2="14" y2="4"></line>
-              </svg>
-            </div>
-            <div>
-              <p class="card-title-sm">Napi ételek</p>
-              <p class="card-sub-sm" id="mealCalSum">0 kcal</p>
-            </div>
-          </div>
-          <button class="add-pill-btn" id="openModalBtn">+ Hozzáadás</button>
-        </div>
-        <div id="foodList"></div>
-      </div>
-    </section>
-
-    <!-- TRENDEK FÜL -->
-    <section id="tab-trends" class="tab">
-      <div class="card">
-        <div class="card-title-sm">Kalória (utolsó 7 nap)</div>
-        <div class="chart" id="calChart"></div>
-      </div>
-      <div class="card">
-        <div class="card-title-sm">Fehérje (utolsó 7 nap)</div>
-        <div class="chart" id="protChart"></div>
-      </div>
-      <div class="card">
-        <div class="card-title-sm">Kreatin (utolsó 7 nap)</div>
-        <div class="creatine-dots" id="creatineChart"></div>
-      </div>
-    </section>
-
-    <!-- BEÁLLÍTÁSOK FÜL -->
-    <section id="tab-settings" class="tab">
-      <div class="card">
-        <div class="card-title-sm" style="margin-bottom:12px;">Napi célok</div>
-        <label for="goalCal">Kalóriacél (kcal)</label>
-        <input type="number" id="goalCal" min="500" max="10000" />
-        <label for="goalProt">Fehérjecél (g)</label>
-        <input type="number" id="goalProt" min="20" max="500" />
-        <button class="btn" id="saveGoalsBtn">Célok mentése</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title-sm" style="margin-bottom:8px;">GitHub & Fiók</div>
-        <button class="btn secondary" id="forcePullBtn">Adatok újratöltése GitHubról</button>
-        <button class="btn danger" id="logoutBtn">Kijelentkezés (token törlése)</button>
-      </div>
-    </section>
-  </main>
-
-  <nav>
-    <button class="active" data-tab="tab-diary"><span class="ico">📅</span>Napló</button>
-    <button data-tab="tab-trends"><span class="ico">📊</span>Trendek</button>
-    <button data-tab="tab-settings"><span class="ico">⚙️</span>Beállítás</button>
-  </nav>
-
-  <!-- Új étel modal -->
-  <div class="modal-backdrop" id="foodModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>Étel hozzáadása</h3>
-        <button id="closeModalBtn" style="border:none;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;">✕</button>
-      </div>
-      <div class="quick-list" id="quickChips"></div>
-
-      <div class="row-name-qty">
-        <div>
-          <label for="foodName">Étel neve</label>
-          <input type="text" id="foodName" placeholder="pl. Csirkemell" />
-        </div>
-        <div>
-          <label for="foodQty">Menny.</label>
-          <input type="number" id="foodQty" placeholder="100" min="0" step="any" />
-        </div>
-        <div>
-          <label for="foodUnit">Egység</label>
-          <select id="foodUnit">
-            <option value="g">g (gramm)</option>
-            <option value="kg">kg</option>
-            <option value="ml">ml</option>
-            <option value="l">liter</option>
-            <option value="evőkanál">evőkanál</option>
-            <option value="teáskanál">teáskanál</option>
-            <option value="tányér">tányér</option>
-            <option value="db">db</option>
-            <option value="csésze">csésze</option>
-            <option value="adag">adag</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label for="foodCal">Kalória (kcal)</label>
-          <input type="number" id="foodCal" placeholder="pl. 450" min="0" />
-        </div>
-        <div>
-          <label for="foodProt">Fehérje (g)</label>
-          <input type="number" id="foodProt" placeholder="pl. 40" min="0" />
-        </div>
-      </div>
-
-      <button class="btn" id="addFoodBtn">Hozzáadás</button>
-    </div>
-  </div>
-
-  <script>
-    const REPO = 'LiveOldal/etel-plus.github.io';
-    const FILE_PATH = 'adatok.txt';
-    const BRANCH = 'main';
-    const TOKEN_KEY = 'etel_plus_token';
-    const LOCAL_DB_KEY = 'etel_plus_db';
-
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) window.location.href = 'index.html';
-
-    const DEFAULT_DB = {
-      goals: { calories: 2000, protein: 120 },
-      days: {},
-      creatine: {}
-    };
-
-    const QUICK_FOODS = [
-      { name: 'Fehérje shake', qty: 1, unit: 'adag', calories: 120, protein: 24 },
-      { name: 'Csirkemell', qty: 150, unit: 'g', calories: 248, protein: 46 },
-      { name: 'Tojás', qty: 3, unit: 'db', calories: 215, protein: 19 },
-      { name: 'Görög joghurt', qty: 200, unit: 'g', calories: 130, protein: 20 },
-      { name: 'Zabkása', qty: 1, unit: 'tányér', calories: 320, protein: 12 },
-      { name: 'Banán', qty: 1, unit: 'db', calories: 105, protein: 1 }
-    ];
-
-    let db = structuredClone(DEFAULT_DB);
-    let currentSha = null;
-    let selectedDate = getTodayStr();
-    let syncQueue = Promise.resolve();
-
-    function getTodayStr() {
-      return new Date().toISOString().slice(0, 10);
-    }
-    function shiftDate(dateStr, delta) {
-      const d = new Date(dateStr + 'T12:00:00');
-      d.setDate(d.getDate() + delta);
-      return d.toISOString().slice(0, 10);
-    }
-    function formatDateLong(dateStr) {
-      const d = new Date(dateStr + 'T12:00:00');
-      return d.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }) + '.';
-    }
-    function formatDateTitle(dateStr) {
-      if (dateStr === getTodayStr()) return 'Ma';
-      if (dateStr === shiftDate(getTodayStr(), -1)) return 'Tegnap';
-      if (dateStr === shiftDate(getTodayStr(), 1)) return 'Holnap';
-      return new Date(dateStr + 'T12:00:00').toLocaleDateString('hu-HU', { weekday: 'long' });
-    }
-    function b64EncodeUnicode(str) {
-      return btoa(unescape(encodeURIComponent(str)));
-    }
-    function b64DecodeUnicode(str) {
-      return decodeURIComponent(escape(atob(str)));
-    }
-
-    function setSyncState(state, text) {
-      document.getElementById('syncDot').className = 'sync-dot' + (state === 'ok' ? '' : ' ' + state);
-      document.getElementById('syncText').textContent = text;
-    }
-
-    function saveLocal() { localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(db)); }
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(LOCAL_DB_KEY);
-        if (raw) db = Object.assign(structuredClone(DEFAULT_DB), JSON.parse(raw));
-      } catch (_) {}
-    }
-
-    async function pullFromGitHub() {
-      setSyncState('syncing', 'Frissítés...');
-      try {
-        const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
-          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        currentSha = data.sha;
-        const text = (data.content || '').replace(/\n/g, '').trim();
-        if (text) {
-          const decoded = b64DecodeUnicode(text).trim();
-          if (decoded) {
-            const parsed = JSON.parse(decoded);
-            db = {
-              goals: Object.assign({ calories: 2000, protein: 120 }, parsed.goals || {}),
-              days: parsed.days || {},
-              creatine: parsed.creatine || {}
+        // Dinamikus PWA Web App Manifest (favicon.ico-val)
+        (function setupManifest() {
+            const manifest = {
+                name: 'Étel +',
+                short_name: 'Étel +',
+                start_url: 'index.html',
+                display: 'standalone',
+                background_color: '#F2F2F7',
+                theme_color: '#34C759',
+                description: 'Letisztult kalória-, fehérje- és kreatinkövető PWA GitHub szinkronizációval.',
+                icons: [
+                    { src: 'favicon.ico', sizes: '64x64 32x32 24x24 16x16', type: 'image/x-icon' }
+                ]
             };
-          }
-        }
-        saveLocal();
-        renderAll();
-        setSyncState('ok', 'Mentés');
-      } catch (e) {
-        setSyncState('error', 'Offline');
-      }
-    }
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        })();
 
-    function pushToGitHub() {
-      saveLocal();
-      syncQueue = syncQueue.then(async () => {
-        setSyncState('syncing', 'Mentés...');
-        try {
-          if (!currentSha) {
-            const getRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`, {
-              headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+        const DEFAULT_TEMPLATES = [
+            { name: 'Zabkása', qty: 1, unit: 'tányér', calories: 280, protein: 10, category: 'reggeli' },
+            { name: 'Rántotta (3 tojás)', qty: 1, unit: 'adag', calories: 265, protein: 19, category: 'reggeli' },
+            { name: 'Csirkemell rizzsel', qty: 1, unit: 'adag', calories: 460, protein: 42, category: 'ebed' },
+            { name: 'Banán', qty: 1, unit: 'db', calories: 105, protein: 1.3, category: 'nasi' },
+            { name: 'Görög joghurt', qty: 150, unit: 'g', calories: 145, protein: 13, category: 'nasi' },
+            { name: 'Kávé tejjel', qty: 1, unit: 'csésze', calories: 45, protein: 2.5, category: 'reggeli' }
+        ];
+
+        const MEAL_CATEGORIES = [
+            { id: 'reggeli', title: 'Reggeli', icon: 'coffee', color: 'text-amber-500 bg-amber-500/10' },
+            { id: 'ebed', title: 'Ebéd', icon: 'utensils', color: 'text-ios-green bg-ios-green/10' },
+            { id: 'vacsora', title: 'Vacsora', icon: 'moon', color: 'text-indigo-500 bg-indigo-500/10' },
+            { id: 'nasi', title: 'Nasi / Snack', icon: 'apple', color: 'text-rose-500 bg-rose-500/10' }
+        ];
+
+        let state = {
+            goals: { calories: 2000, protein: 120 },
+            logs: {}, // kulcs: 'YYYY-MM-DD', érték: { meals: [], creatine: false }
+            customFoods: []
+        };
+
+        let currentSha = null;
+        let lastSync = '';
+        let currentDateStr = getTodayISO();
+
+        function getTodayISO() { return formatISODate(new Date()); }
+        function formatISODate(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+        function parseISODate(iso) {
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+        function getDayLog(iso) {
+            if (!state.logs[iso]) state.logs[iso] = { meals: [], creatine: false };
+            return state.logs[iso];
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-ios-red text-white'
+                : type === 'info'
+                    ? 'bg-slate-800 dark:bg-white text-white dark:text-slate-900'
+                    : 'bg-ios-green text-white';
+
+            el.className = `${bgClass} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center justify-center text-center animate-fade-in pointer-events-auto`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 250);
+            }, 2500);
+        }
+
+        function setSyncIndicator(status, label) {
+            const dot = document.getElementById('sync-dot');
+            const lbl = document.getElementById('sync-label');
+            dot.className = 'w-2 h-2 rounded-full ' + (status === 'syncing' ? 'bg-ios-orange' : status === 'error' ? 'bg-ios-red' : 'bg-ios-green');
+            lbl.textContent = label;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_DATA);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        goals: { calories: 2000, protein: 120, ...(parsed.goals || {}) },
+                        logs: parsed.logs || {},
+                        customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : []
+                    };
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_DATA, JSON.stringify(state));
+        }
+
+        function switchTab(tab) {
+            ['diary', 'stats', 'settings'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (navBtn) {
+                    navBtn.classList.toggle('text-ios-green', t === tab);
+                    navBtn.classList.toggle('text-slate-400', t !== tab);
+                }
             });
-            if (getRes.ok) currentSha = (await getRes.json()).sha;
-          }
-          const body = {
-            message: `Adatok frissítése (${selectedDate})`,
-            content: b64EncodeUnicode(JSON.stringify(db, null, 2)),
-            branch: BRANCH
-          };
-          if (currentSha) body.sha = currentSha;
-
-          const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE_PATH}`, {
-            method: 'PUT',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Accept': 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(body)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          currentSha = (await res.json()).content.sha;
-          setSyncState('ok', 'Mentve');
-        } catch (e) {
-          setSyncState('error', 'Hiba');
+            const titles = { diary: 'Napi napló', stats: 'Statisztika és trendek', settings: 'Beállítások és GitHub' };
+            document.getElementById('header-subtitle').textContent = titles[tab];
+            if (tab === 'stats') renderStats();
+            if (tab === 'settings') renderSettings();
+            if (tab === 'diary') renderDiary();
+            lucide.createIcons();
         }
-      });
-    }
 
-    function renderDiary() {
-      document.getElementById('dateTitle').textContent = formatDateTitle(selectedDate);
-      document.getElementById('dateSub').textContent = formatDateLong(selectedDate);
+        function changeDate(delta) {
+            const d = parseISODate(currentDateStr);
+            d.setDate(d.getDate() + delta);
+            currentDateStr = formatISODate(d);
+            renderDiary();
+        }
+        function goToToday() { currentDateStr = getTodayISO(); renderDiary(); }
 
-      const items = db.days[selectedDate] || [];
-      const totalCal = items.reduce((s, x) => s + Number(x.calories || 0), 0);
-      const totalProt = items.reduce((s, x) => s + Number(x.protein || 0), 0);
+        function updateDateHeader() {
+            const today = getTodayISO();
+            const d = parseISODate(currentDateStr);
+            const labelEl = document.getElementById('current-date-label');
+            const badgeEl = document.getElementById('today-badge');
+            const fullEl = document.getElementById('current-date-full');
 
-      const gCal = Number(db.goals.calories || 2000);
-      const gProt = Number(db.goals.protein || 120);
-      const remain = Math.max(0, gCal - totalCal);
-      const calPct = Math.min(100, Math.round((totalCal / gCal) * 100));
-      const protPct = Math.min(100, Math.round((totalProt / gProt) * 100));
+            const weekday = d.toLocaleDateString('hu-HU', { weekday: 'long' });
+            const formatted = d.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' });
 
-      document.getElementById('calRemain').textContent = Math.round(remain);
-      document.getElementById('calEaten').textContent = `${Math.round(totalCal)} kcal`;
-      document.getElementById('calGoalText').textContent = `${gCal} kcal`;
-      document.getElementById('calPctText').textContent = `${calPct}%`;
-      document.getElementById('protText').textContent = `${Math.round(totalProt)} / ${gProt} g`;
-      document.getElementById('protBar').style.width = protPct + '%';
+            if (currentDateStr === today) {
+                labelEl.textContent = 'Ma';
+                badgeEl.classList.add('hidden');
+            } else {
+                const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+                const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+                if (currentDateStr === formatISODate(yesterday)) labelEl.textContent = 'Tegnap';
+                else if (currentDateStr === formatISODate(tomorrow)) labelEl.textContent = 'Holnap';
+                else labelEl.textContent = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+                badgeEl.classList.remove('hidden');
+            }
+            fullEl.textContent = formatted;
+        }
 
-      const circ = 339.29;
-      document.getElementById('calRing').style.strokeDashoffset = circ - (circ * calPct) / 100;
+        function toggleCreatine() {
+            const log = getDayLog(currentDateStr);
+            log.creatine = !Boolean(log.creatine);
+            saveState();
+            renderDiary();
+            syncWithGitHub('push', true);
+        }
 
-      const taken = Boolean(db.creatine[selectedDate]);
-      document.getElementById('creatineStatusText').textContent = taken ? 'Beszedve (igaz)' : 'Nincs beszedve (hamis)';
-      const cBtn = document.getElementById('creatineBtn');
-      cBtn.classList.toggle('on', taken);
-      cBtn.textContent = taken ? '✓ Beszedve' : 'Beszedés';
+        function renderDiary() {
+            updateDateHeader();
+            const log = getDayLog(currentDateStr);
+            const totals = log.meals.reduce((acc, m) => {
+                acc.calories += Number(m.calories) || 0;
+                acc.protein += Number(m.protein) || 0;
+                return acc;
+            }, { calories: 0, protein: 0 });
 
-      document.getElementById('mealCalSum').textContent = `${Math.round(totalCal)} kcal`;
-      const list = document.getElementById('foodList');
-      if (!items.length) {
-        list.innerHTML = '<div class="empty">Még nincs rögzített étel.</div>';
-        return;
-      }
-      list.innerHTML = items.map(item => {
-        const qtyBadge = item.qty ? `<span class="food-qty">${escapeHtml(item.qty)} ${escapeHtml(item.unit || '')}</span>` : '';
-        return `
-          <div class="food-item">
-            <div>
-              <div class="food-name">${escapeHtml(item.name)} ${qtyBadge}</div>
-              <div class="food-meta">${item.calories} kcal • ${item.protein} g fehérje</div>
-            </div>
-            <button class="del-btn" onclick="deleteFood('${item.id}')" title="Törlés">🗑</button>
-          </div>
-        `;
-      }).join('');
-    }
+            const goalCal = Math.max(1, Number(state.goals.calories) || 2000);
+            const remaining = goalCal - totals.calories;
+            const pct = Math.min(100, Math.round((totals.calories / goalCal) * 100));
 
-    function renderTrends() {
-      const dates = [];
-      for (let i = 6; i >= 0; i--) dates.push(shiftDate(getTodayStr(), -i));
+            const circumference = 2 * Math.PI * 50;
+            const offset = circumference - (Math.min(1, totals.calories / goalCal) * circumference);
+            const ring = document.getElementById('calorie-ring');
+            ring.style.strokeDashoffset = offset;
+            ring.setAttribute('stroke', remaining < 0 ? '#FF3B30' : '#34C759');
 
-      const maxCal = Math.max(db.goals.calories, ...dates.map(d => (db.days[d] || []).reduce((s, x) => s + Number(x.calories || 0), 0)), 1);
-      const maxProt = Math.max(db.goals.protein, ...dates.map(d => (db.days[d] || []).reduce((s, x) => s + Number(x.protein || 0), 0)), 1);
+            document.getElementById('cal-remaining').textContent = Math.round(Math.abs(remaining));
+            document.getElementById('cal-remaining-label').textContent = remaining < 0 ? 'kcal túllépés' : 'kcal hátra';
+            document.getElementById('cal-consumed').textContent = `${Math.round(totals.calories)} kcal`;
+            document.getElementById('cal-goal').textContent = `${goalCal} kcal`;
+            document.getElementById('cal-percent').textContent = `${pct}%`;
 
-      document.getElementById('calChart').innerHTML = dates.map(d => {
-        const val = (db.days[d] || []).reduce((s, x) => s + Number(x.calories || 0), 0);
-        const h = Math.round((val / maxCal) * 110);
-        return `<div class="chart-col"><div class="chart-bar" style="height:${Math.max(4, h)}px; background:var(--accent);"></div><div class="chart-lbl">${d.slice(8)}</div></div>`;
-      }).join('');
+            const pGoal = Math.max(1, Number(state.goals.protein) || 120);
+            document.getElementById('bar-protein').style.width = `${Math.min(100, (totals.protein / pGoal) * 100)}%`;
+            document.getElementById('text-protein').textContent = `${Math.round(totals.protein)} / ${pGoal} g`;
 
-      document.getElementById('protChart').innerHTML = dates.map(d => {
-        const val = (db.days[d] || []).reduce((s, x) => s + Number(x.protein || 0), 0);
-        const h = Math.round((val / maxProt) * 110);
-        return `<div class="chart-col"><div class="chart-bar" style="height:${Math.max(4, h)}px; background:var(--creatine);"></div><div class="chart-lbl">${d.slice(8)}</div></div>`;
-      }).join('');
+            // Kreatin UI
+            const taken = Boolean(log.creatine);
+            document.getElementById('creatine-text').textContent = taken ? 'Beszedve (igaz)' : 'Nincs beszedve (hamis)';
+            const sw = document.getElementById('creatine-switch');
+            const knob = document.getElementById('creatine-knob');
+            sw.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center ${taken ? 'bg-ios-purple' : 'bg-slate-200 dark:bg-ios-darkSub'}`;
+            knob.className = `w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${taken ? 'translate-x-5' : 'translate-x-0'}`;
 
-      document.getElementById('creatineChart').innerHTML = dates.map(d => {
-        const taken = Boolean(db.creatine[d]);
-        return `<div class="c-dot-wrap"><div class="c-dot ${taken ? 'taken' : ''}">${taken ? '✓' : ''}</div><span>${d.slice(8)}</span></div>`;
-      }).join('');
-    }
+            // Étkezési kártyák
+            const container = document.getElementById('meals-container');
+            container.innerHTML = MEAL_CATEGORIES.map(cat => {
+                const items = log.meals.filter(m => m.category === cat.id);
+                const catCal = items.reduce((s, m) => s + (Number(m.calories) || 0), 0);
 
-    function renderSettings() {
-      document.getElementById('goalCal').value = db.goals.calories;
-      document.getElementById('goalProt').value = db.goals.protein;
-    }
+                const itemsHtml = items.length === 0
+                    ? `<p class="text-xs text-slate-400 py-2">Még nincs rögzített étel.</p>`
+                    : `<div class="divide-y divide-slate-100 dark:divide-ios-darkSub mt-2">
+                        ${items.map(item => `
+                            <div class="py-2.5 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.name)}</p>
+                                    <p class="text-[11px] text-slate-400">${escapeHtml(item.amount || '')} • Fehérje: ${item.protein}g</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${Math.round(item.calories)} kcal</span>
+                                    <button onclick="deleteFood('${item.id}')" aria-label="Törlés" class="p-1.5 rounded-lg text-slate-400 hover:text-ios-red hover:bg-ios-red/10 transition">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                       </div>`;
 
-    function renderAll() { renderDiary(); renderTrends(); renderSettings(); }
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
+                return `
+                    <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-soft dark:shadow-soft-dark">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-2xl ${cat.color} flex items-center justify-center">
+                                    <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">${cat.title}</h3>
+                                    <p class="text-xs font-medium text-slate-400">${Math.round(catCal)} kcal</p>
+                                </div>
+                            </div>
+                            <button onclick="openAddModal('${cat.id}')" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-ios-darkSub text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1 hover:bg-ios-green hover:text-white active:scale-95 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                Hozzáadás
+                            </button>
+                        </div>
+                        ${itemsHtml}
+                    </section>
+                `;
+            }).join('');
 
-    window.deleteFood = function(id) {
-      db.days[selectedDate] = (db.days[selectedDate] || []).filter(x => x.id !== id);
-      renderAll();
-      pushToGitHub();
-    };
+            lucide.createIcons();
+        }
 
-    document.getElementById('prevDayBtn').onclick = () => { selectedDate = shiftDate(selectedDate, -1); renderDiary(); };
-    document.getElementById('nextDayBtn').onclick = () => { selectedDate = shiftDate(selectedDate, 1); renderDiary(); };
-    document.getElementById('saveHeaderBtn').onclick = pushToGitHub;
+        function deleteFood(id) {
+            const log = getDayLog(currentDateStr);
+            log.meals = log.meals.filter(m => m.id !== id);
+            saveState();
+            renderDiary();
+            syncWithGitHub('push', true);
+            showToast('Étel törölve.', 'info');
+        }
 
-    document.getElementById('creatineToggleCard').onclick = () => {
-      db.creatine[selectedDate] = !Boolean(db.creatine[selectedDate]);
-      renderAll();
-      pushToGitHub();
-    };
+        function openAddModal(category = 'reggeli') {
+            document.getElementById('food-category').value = category;
+            renderQuickTemplates();
+            document.getElementById('add-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeAddModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+            document.getElementById('add-food-form').reset();
+            document.getElementById('food-qty').value = 1;
+            document.getElementById('food-unit').value = 'adag';
+            document.getElementById('food-protein').value = 0;
+        }
 
-    const modal = document.getElementById('foodModal');
-    document.getElementById('openModalBtn').onclick = () => modal.classList.add('open');
-    document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
-    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+        function renderQuickTemplates() {
+            const container = document.getElementById('quick-templates');
+            const allTemplates = [...state.customFoods, ...DEFAULT_TEMPLATES];
+            container.innerHTML = allTemplates.map((tpl, idx) => `
+                <button type="button" onclick="applyTemplate(${idx})" class="flex-shrink-0 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-left hover:bg-ios-green/15 active:scale-95 transition">
+                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">${escapeHtml(tpl.name)}</p>
+                    <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">${tpl.calories} kcal • ${tpl.protein}g F</p>
+                </button>
+            `).join('');
+        }
 
-    document.getElementById('quickChips').innerHTML = QUICK_FOODS.map((f, i) =>
-      `<button class="chip" onclick="fillQuick(${i})">${f.name} (${f.qty} ${f.unit})</button>`
-    ).join('');
+        function applyTemplate(idx) {
+            const tpl = [...state.customFoods, ...DEFAULT_TEMPLATES][idx];
+            if (!tpl) return;
+            document.getElementById('food-name').value = tpl.name;
+            document.getElementById('food-qty').value = tpl.qty || 1;
+            document.getElementById('food-unit').value = tpl.unit || 'adag';
+            document.getElementById('food-cal').value = tpl.calories;
+            document.getElementById('food-protein').value = tpl.protein || 0;
+            if (tpl.category) document.getElementById('food-category').value = tpl.category;
+        }
 
-    window.fillQuick = function(i) {
-      const f = QUICK_FOODS[i];
-      document.getElementById('foodName').value = f.name;
-      document.getElementById('foodQty').value = f.qty;
-      document.getElementById('foodUnit').value = f.unit;
-      document.getElementById('foodCal').value = f.calories;
-      document.getElementById('foodProt').value = f.protein;
-    };
+        function handleAddFood(e) {
+            e.preventDefault();
+            const qty = document.getElementById('food-qty').value.trim() || '1';
+            const unit = document.getElementById('food-unit').value;
+            const food = {
+                id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name: document.getElementById('food-name').value.trim(),
+                qty: Number(qty),
+                unit,
+                amount: `${qty} ${unit}`,
+                category: document.getElementById('food-category').value,
+                calories: Number(document.getElementById('food-cal').value) || 0,
+                protein: Number(document.getElementById('food-protein').value) || 0
+            };
 
-    document.getElementById('addFoodBtn').onclick = () => {
-      const name = document.getElementById('foodName').value.trim();
-      const qtyRaw = document.getElementById('foodQty').value.trim();
-      const unit = document.getElementById('foodUnit').value;
-      const calories = Number(document.getElementById('foodCal').value || 0);
-      const protein = Number(document.getElementById('foodProt').value || 0);
-      if (!name) return;
+            const log = getDayLog(currentDateStr);
+            log.meals.push(food);
 
-      if (!db.days[selectedDate]) db.days[selectedDate] = [];
-      db.days[selectedDate].push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name,
-        qty: qtyRaw ? Number(qtyRaw) : null,
-        unit: qtyRaw ? unit : '',
-        calories,
-        protein
-      });
+            if (document.getElementById('save-custom-checkbox').checked) {
+                const exists = [...state.customFoods, ...DEFAULT_TEMPLATES].some(t => t.name.toLowerCase() === food.name.toLowerCase());
+                if (!exists) {
+                    state.customFoods.unshift({
+                        name: food.name, qty: food.qty, unit: food.unit,
+                        calories: food.calories, protein: food.protein, category: food.category
+                    });
+                }
+            }
 
-      document.getElementById('foodName').value = '';
-      document.getElementById('foodQty').value = '';
-      document.getElementById('foodCal').value = '';
-      document.getElementById('foodProt').value = '';
-      modal.classList.remove('open');
-      renderAll();
-      pushToGitHub();
-    };
+            saveState();
+            closeAddModal();
+            renderDiary();
+            syncWithGitHub('push', true);
+            showToast(`${food.name} hozzáadva!`);
+        }
 
-    document.querySelectorAll('nav button').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'tab-trends') renderTrends();
-      };
-    });
+        function renderStats() {
+            const chartEl = document.getElementById('stats-chart');
+            const goalCal = Math.max(1, Number(state.goals.calories) || 2000);
+            document.getElementById('stats-goal-label').textContent = `Napi cél: ${goalCal} kcal`;
 
-    document.getElementById('saveGoalsBtn').onclick = () => {
-      db.goals.calories = Number(document.getElementById('goalCal').value || 2000);
-      db.goals.protein = Number(document.getElementById('goalProt').value || 120);
-      renderAll();
-      pushToGitHub();
-    };
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const iso = formatISODate(d);
+                const log = state.logs[iso] || { meals: [], creatine: false };
+                const sum = log.meals.reduce((a, m) => ({
+                    cal: a.cal + (Number(m.calories) || 0),
+                    p: a.p + (Number(m.protein) || 0)
+                }), { cal: 0, p: 0 });
+                days.push({
+                    iso,
+                    label: d.toLocaleDateString('hu-HU', { weekday: 'short' }).replace('.', ''),
+                    ...sum,
+                    creatine: Boolean(log.creatine)
+                });
+            }
 
-    document.getElementById('themeBtn').onclick = () => {
-      document.body.classList.toggle('dark');
-      const isDark = document.body.classList.contains('dark');
-      localStorage.setItem('etel_plus_dark', isDark ? '1' : '0');
-      document.getElementById('themeBtn').textContent = isDark ? '☀' : '☾';
-    };
-    if (localStorage.getItem('etel_plus_dark') === '1') {
-      document.body.classList.add('dark');
-      document.getElementById('themeBtn').textContent = '☀';
-    }
+            const maxVal = Math.max(goalCal * 1.15, ...days.map(d => d.cal), 500);
+            const goalLinePct = (goalCal / maxVal) * 100;
 
-    document.getElementById('forcePullBtn').onclick = pullFromGitHub;
-    document.getElementById('logoutBtn').onclick = () => {
-      localStorage.removeItem(TOKEN_KEY);
-      window.location.href = 'index.html';
-    };
+            chartEl.innerHTML = `
+                <div class="absolute left-0 right-0 border-t-2 border-dashed border-ios-green/50 pointer-events-none z-10" style="bottom: calc(${goalLinePct}% + 20px);"></div>
+                ${days.map(d => {
+                    const heightPct = Math.max(3, (d.cal / maxVal) * 100);
+                    const isOver = d.cal > goalCal;
+                    const barColor = d.cal === 0 ? 'bg-slate-200 dark:bg-ios-darkSub' : isOver ? 'bg-ios-red' : 'bg-ios-green';
+                    return `
+                        <div class="flex-1 flex flex-col items-center h-full justify-end gap-1.5">
+                            <span class="text-[10px] font-bold text-slate-400">${d.cal > 0 ? Math.round(d.cal) : ''}</span>
+                            <div class="w-full max-w-[32px] rounded-t-xl rounded-b-md ${barColor} transition-all duration-500" style="height: ${heightPct}%;"></div>
+                            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">${d.label}</span>
+                        </div>
+                    `;
+                }).join('')}
+            `;
 
-    loadLocal();
-    renderAll();
-    pullFromGitHub();
-  </script>
+            const activeDays = days.filter(d => d.cal > 0);
+            const div = Math.max(1, activeDays.length);
+            document.getElementById('stats-avg-cal').textContent = `${Math.round(activeDays.reduce((s, d) => s + d.cal, 0) / div)} kcal`;
+            document.getElementById('stats-avg-protein').textContent = `${Math.round(activeDays.reduce((s, d) => s + d.p, 0) / div)} g`;
+
+            document.getElementById('stats-creatine-row').innerHTML = days.map(d => `
+                <div class="flex flex-col items-center gap-1.5">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${d.creatine ? 'bg-ios-purple text-white' : 'bg-slate-100 dark:bg-ios-darkSub text-slate-400'}">
+                        ${d.creatine ? '✓' : '–'}
+                    </div>
+                    <span class="text-[10px] font-semibold text-slate-400 uppercase">${d.label}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderSettings() {
+            document.getElementById('goal-calories').value = state.goals.calories;
+            document.getElementById('goal-protein').value = state.goals.protein;
+            document.getElementById('gh-last-sync').textContent = lastSync
+                ? `Utolsó szinkronizáció: ${lastSync}`
+                : 'Utolsó szinkronizáció: még nem történt';
+        }
+
+        function saveGoals() {
+            state.goals = {
+                calories: Number(document.getElementById('goal-calories').value) || 2000,
+                protein: Number(document.getElementById('goal-protein').value) || 120
+            };
+            saveState();
+            renderDiary();
+            syncWithGitHub('push', true);
+            showToast('Napi célok elmentve!');
+        }
+
+        function utf8ToBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
+        function base64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64.replace(/\n/g, '')))); }
+
+        async function syncWithGitHub(direction = 'push', silent = false) {
+            const apiUrl = `https://api.github.com/repos/${REPO}/contents/${FILE_PATH}?ref=${encodeURIComponent(BRANCH)}&t=${Date.now()}`;
+            const headers = {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            setSyncIndicator('syncing', direction === 'pull' ? 'Betöltés...' : 'Mentés...');
+            try {
+                if (direction === 'pull') {
+                    const res = await fetch(apiUrl, { headers });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    currentSha = data.sha;
+                    const raw = (data.content || '').replace(/\n/g, '').trim();
+                    if (raw) {
+                        const decodedStr = base64ToUtf8(raw).trim();
+                        if (decodedStr) {
+                            const decoded = JSON.parse(decodedStr);
+                            state = {
+                                goals: { calories: 2000, protein: 120, ...(decoded.goals || {}) },
+                                logs: decoded.logs || {},
+                                customFoods: Array.isArray(decoded.customFoods) ? decoded.customFoods : []
+                            };
+                        }
+                    }
+                    saveState();
+                    lastSync = new Date().toLocaleString('hu-HU');
+                    renderDiary();
+                    setSyncIndicator('ok', 'Mentés');
+                    if (!silent) showToast('Sikeresen betöltve a GitHub repóból!');
+                } else {
+                    if (!currentSha) {
+                        const getRes = await fetch(apiUrl, { headers });
+                        if (getRes.ok) currentSha = (await getRes.json()).sha;
+                    }
+                    const payload = {
+                        message: `Étel + mentés (${new Date().toLocaleString('hu-HU')})`,
+                        content: utf8ToBase64(JSON.stringify(state, null, 2)),
+                        branch: BRANCH
+                    };
+                    if (currentSha) payload.sha = currentSha;
+
+                    const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE_PATH}`, {
+                        method: 'PUT',
+                        headers,
+                        body: JSON.stringify(payload)
+                    });
+                    if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+                    currentSha = (await putRes.json()).content.sha;
+                    lastSync = new Date().toLocaleString('hu-HU');
+                    setSyncIndicator('ok', 'Mentve');
+                    if (!silent) showToast('Sikeresen elmentve a GitHub repóba!');
+                }
+            } catch (err) {
+                console.error(err);
+                setSyncIndicator('error', 'Hiba');
+                if (!silent) showToast(`Szinkronizálási hiba: ${err.message}`, 'error');
+            }
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `etel-plus-mentes-${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON mentés letöltve.');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    state = {
+                        goals: { calories: 2000, protein: 120, ...(parsed.goals || {}) },
+                        logs: parsed.logs || {},
+                        customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : []
+                    };
+                    saveState();
+                    renderDiary();
+                    syncWithGitHub('push', true);
+                    showToast('Adatok sikeresen importálva!');
+                } catch (err) {
+                    showToast('Érvénytelen JSON fájl!', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function logout() {
+            localStorage.removeItem(TOKEN_KEY);
+            window.location.href = 'index.html';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderDiary();
+            lucide.createIcons();
+            syncWithGitHub('pull', true);
+        });
+    </script>
 </body>
 </html>
