@@ -5,18 +5,7 @@
   },
   "logs": {
     "2026-12-27": {
-      "meals": [
-        {
-          "id": "f_1798396860293_pht4",
-          "name": "Tojás",
-          "qty": 1,
-          "unit": "db",
-          "amount": "1 db",
-          "category": "reggeli",
-          "calories": 75,
-          "protein": 6.3
-        }
-      ],
+      "meals": [],
       "creatine": false
     }
   },
