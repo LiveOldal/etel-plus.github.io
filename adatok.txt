@@ -1,1 +1,8 @@
-
+{
+  "goals": {
+    "calories": 2800,
+    "protein": 100
+  },
+  "days": {},
+  "creatine": {}
+}
