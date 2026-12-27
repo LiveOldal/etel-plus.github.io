@@ -5,7 +5,18 @@
   },
   "logs": {
     "2026-12-27": {
-      "meals": [],
+      "meals": [
+        {
+          "id": "f_1798398394266_kg9z",
+          "name": "Mézeskalács",
+          "qty": 3,
+          "unit": "db",
+          "amount": "3 db",
+          "category": "reggeli",
+          "calories": 641,
+          "protein": 3.4
+        }
+      ],
       "creatine": false
     }
   },
