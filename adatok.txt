@@ -22,7 +22,7 @@
           "qty": 1,
           "unit": "db",
           "amount": "1 db",
-          "category": "nasi",
+          "category": "reggeli",
           "calories": 105,
           "protein": 1.3
         }
