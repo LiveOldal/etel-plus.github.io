@@ -35,6 +35,16 @@
           "category": "ebed",
           "calories": 275,
           "protein": 3
+        },
+        {
+          "id": "f_1798398592837_70qr",
+          "name": "Haribo",
+          "qty": 100,
+          "unit": "g",
+          "amount": "100 g",
+          "category": "nasi",
+          "calories": 381,
+          "protein": 3
         }
       ],
       "creatine": false
