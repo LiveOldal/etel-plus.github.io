@@ -17,8 +17,57 @@
           "protein": 10
         }
       ],
-      "creatine": false
+      "creatine": true
     }
   },
-  "customFoods": []
+  "customFoods": [
+    {
+      "name": "Zabkása",
+      "qty": 1,
+      "unit": "tányér",
+      "calories": 280,
+      "protein": 10,
+      "category": "reggeli"
+    },
+    {
+      "name": "Tojás",
+      "qty": 1,
+      "unit": "db",
+      "calories": 75,
+      "protein": 6.3,
+      "category": "reggeli"
+    },
+    {
+      "name": "Csirkemell rizzsel",
+      "qty": 1,
+      "unit": "adag",
+      "calories": 460,
+      "protein": 42,
+      "category": "ebed"
+    },
+    {
+      "name": "Banán",
+      "qty": 1,
+      "unit": "db",
+      "calories": 105,
+      "protein": 1.3,
+      "category": "nasi"
+    },
+    {
+      "name": "Görög joghurt",
+      "qty": 150,
+      "unit": "g",
+      "calories": 145,
+      "protein": 13,
+      "category": "nasi"
+    },
+    {
+      "name": "Kávé tejjel",
+      "qty": 1,
+      "unit": "csésze",
+      "calories": 45,
+      "protein": 2.5,
+      "category": "reggeli"
+    }
+  ]
 }
