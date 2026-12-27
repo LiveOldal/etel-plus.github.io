@@ -9,12 +9,12 @@
         {
           "id": "f_1798375825243_9l3h",
           "name": "Zabkása",
-          "qty": 20,
-          "unit": "g",
-          "amount": "20 g",
+          "qty": 2,
+          "unit": "teáskanál",
+          "amount": "2 teáskanál",
           "category": "reggeli",
-          "calories": 2800,
-          "protein": 100
+          "calories": 1400,
+          "protein": 50
         }
       ],
       "creatine": false
