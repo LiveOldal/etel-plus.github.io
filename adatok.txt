@@ -6,7 +6,7 @@
   "logs": {
     "2026-12-27": {
       "meals": [],
-      "creatine": true
+      "creatine": false
     }
   },
   "customFoods": [
