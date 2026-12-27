@@ -368,7 +368,7 @@
                 <button onclick="logout()" class="w-full py-3 rounded-2xl bg-ios-red text-white text-xs font-bold active:scale-[0.98] transition">
                     Kijelentkezés (token törlése)
                 </button>
-                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.5 • Adatvédelem-fókuszú PWA</p>
+                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.6 • Adatvédelem-fókuszú PWA</p>
             </section>
         </main>
 
@@ -429,7 +429,7 @@
                 <div class="grid grid-cols-12 gap-2 items-end">
                     <div class="col-span-5 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Étel neve *</label>
-                        <input id="food-name" type="text" required placeholder="pl. Tojás" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <input id="food-name" type="text" required placeholder="pl. Alma, Cola..." oninput="handleFoodNameInput()" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                     <div class="col-span-3 min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Menny.</label>
@@ -451,6 +451,10 @@
                         </select>
                     </div>
                 </div>
+
+                <!-- Internetes keresési állapot / javaslatok -->
+                <div id="food-search-status" class="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400"></div>
+                <div id="food-suggestions" class="hidden space-y-1.5"></div>
 
                 <div class="grid grid-cols-3 gap-2 items-end">
                     <div class="min-w-0">
@@ -619,7 +623,6 @@
             { id: 'nasi', title: 'Nasi / Snack', icon: 'apple', color: 'text-rose-500 bg-rose-500/10' }
         ];
 
-        // Minden egység átlagos gramm/ml egyenértéke az univerzális újraszámoláshoz
         const UNIT_TO_GRAMS = {
             g: 1,
             kg: 1000,
@@ -645,8 +648,9 @@
 
         let editingFoodId = null;
         let editingTemplateIdx = null;
-        // Egységes bázis: mennyiség grammban, kalória, fehérje
         let baseData = null; // { grams, calories, protein }
+        let searchTimer = null;
+        let searchResultsCache = [];
 
         function getTodayISO() { return formatISODate(new Date()); }
         function formatISODate(date) {
@@ -890,8 +894,7 @@
             }
         }
 
-        // Univerzális újraszámolás: bármi változik (név + kategória kivételével),
-        // csak az a mező marad, az összes többi újraszámolódik.
+        // Univerzális újraszámolás
         function handleFieldChange(changedField) {
             if (!document.getElementById('auto-scale-checkbox').checked) return;
 
@@ -906,7 +909,6 @@
             const cal = parseFloat(calEl.value);
             const prot = parseFloat(protEl.value);
 
-            // Ha még nincs bázis adat, inicializáljuk a jelenlegi értékekből
             if (!baseData) {
                 if (qty > 0 && (cal > 0 || prot > 0)) {
                     setBaseData(qty, unit, cal || 0, prot || 0);
@@ -915,7 +917,6 @@
             }
 
             if (changedField === 'qty' || changedField === 'unit') {
-                // Mennyiség vagy Egység változott -> a többi (fehérje, kalória) újraszámolódik
                 if (!isNaN(qty) && qty >= 0 && baseData.grams > 0) {
                     const currentGrams = qty * unitFactor;
                     const ratio = currentGrams / baseData.grams;
@@ -923,7 +924,6 @@
                     protEl.value = round1(baseData.protein * ratio);
                 }
             } else if (changedField === 'protein') {
-                // Fehérje változott -> a mennyiség és a kalória újraszámolódik
                 if (!isNaN(prot) && prot >= 0 && baseData.protein > 0) {
                     const ratio = prot / baseData.protein;
                     const newGrams = baseData.grams * ratio;
@@ -931,7 +931,6 @@
                     calEl.value = Math.round(baseData.calories * ratio);
                 }
             } else if (changedField === 'calories') {
-                // Kalória változott -> a mennyiség és a fehérje újraszámolódik
                 if (!isNaN(cal) && cal >= 0 && baseData.calories > 0) {
                     const ratio = cal / baseData.calories;
                     const newGrams = baseData.grams * ratio;
@@ -941,9 +940,142 @@
             }
         }
 
+        // ===================================================================
+        // INTERNETES ÉTELKERESÉS (Open Food Facts — API-kulcs nélkül)
+        // ===================================================================
+        function clearFoodSearchUI() {
+            const statusEl = document.getElementById('food-search-status');
+            const sugEl = document.getElementById('food-suggestions');
+            statusEl.classList.add('hidden');
+            statusEl.textContent = '';
+            sugEl.classList.add('hidden');
+            sugEl.innerHTML = '';
+        }
+
+        function handleFoodNameInput() {
+            if (editingFoodId) return; // szerkesztésnél ne írja felül a meglévő adatokat
+            clearTimeout(searchTimer);
+
+            const query = document.getElementById('food-name').value.trim();
+            if (query.length < 3) {
+                clearFoodSearchUI();
+                return;
+            }
+
+            // Ha pontosan egyezik egy sablonnal, ne keressen rá az interneten
+            const inTemplates = state.customFoods.some(t => t.name.toLowerCase() === query.toLowerCase());
+            if (inTemplates) {
+                clearFoodSearchUI();
+                return;
+            }
+
+            searchTimer = setTimeout(() => searchFoodOnline(query), 700);
+        }
+
+        async function searchFoodOnline(query) {
+            const statusEl = document.getElementById('food-search-status');
+            const sugEl = document.getElementById('food-suggestions');
+            statusEl.classList.remove('hidden');
+            statusEl.textContent = `Keresés az interneten: „${query}”...`;
+            sugEl.classList.add('hidden');
+            sugEl.innerHTML = '';
+
+            try {
+                const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=8&fields=product_name,product_name_hu,brands,nutriments,quantity`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Hálózati hiba');
+                const data = await res.json();
+
+                const valid = (data.products || []).map(p => {
+                    const name = (p.product_name_hu || p.product_name || '').trim();
+                    const n = p.nutriments || {};
+                    const kcal = Number(n['energy-kcal_100g'] || n['energy-kcal'] || 0);
+                    const protein = Number(n['proteins_100g'] || n.proteins || 0);
+                    const isLiquid = (p.quantity || '').toLowerCase().includes('ml') || (p.quantity || '').toLowerCase().includes('l');
+                    return {
+                        name,
+                        brand: (p.brands || '').split(',')[0].trim(),
+                        calories: Math.round(kcal),
+                        protein: round1(protein),
+                        unit: isLiquid ? 'ml' : 'g'
+                    };
+                }).filter(item => item.name && item.calories > 0);
+
+                // Ha az aktuális mező értéke időközben megváltozott, hagyjuk
+                if (document.getElementById('food-name').value.trim().toLowerCase() !== query.toLowerCase()) return;
+
+                if (valid.length === 0) {
+                    statusEl.textContent = 'Nem található pontos találat az adatbázisban.';
+                    return;
+                }
+
+                searchResultsCache = valid.slice(0, 5);
+                const qLower = query.toLowerCase();
+                const exact = searchResultsCache.find(r => r.name.toLowerCase() === qLower);
+
+                if (exact) {
+                    applyOnlineFood(exact, false);
+                    statusEl.textContent = `Automatikusan kitöltve (100 ${exact.unit}): ${exact.name}`;
+                    renderOnlineSuggestions(searchResultsCache.slice(1));
+                } else {
+                    const best = searchResultsCache[0];
+                    applyOnlineFood(best, false);
+                    statusEl.textContent = `Nincs pontos egyezés — legközelebbi találat kitöltve (100 ${best.unit}):`;
+                    renderOnlineSuggestions(searchResultsCache);
+                }
+            } catch (e) {
+                console.error(e);
+                statusEl.textContent = 'Az online keresés jelenleg nem elérhető.';
+            }
+        }
+
+        function applyOnlineFood(item, overwriteName = true) {
+            if (overwriteName) {
+                document.getElementById('food-name').value = item.name;
+            }
+            document.getElementById('food-qty').value = 100;
+            document.getElementById('food-unit').value = item.unit || 'g';
+            document.getElementById('food-cal').value = item.calories;
+            document.getElementById('food-protein').value = item.protein;
+            setBaseData(100, item.unit || 'g', item.calories, item.protein);
+        }
+
+        function selectOnlineSuggestion(idx) {
+            const item = searchResultsCache[idx];
+            if (!item) return;
+            applyOnlineFood(item, true);
+            document.getElementById('food-search-status').textContent = `Kiválasztva (100 ${item.unit}): ${item.name}`;
+            document.getElementById('food-suggestions').classList.add('hidden');
+        }
+
+        function renderOnlineSuggestions(list) {
+            const sugEl = document.getElementById('food-suggestions');
+            if (!list || list.length === 0) {
+                sugEl.classList.add('hidden');
+                sugEl.innerHTML = '';
+                return;
+            }
+            sugEl.classList.remove('hidden');
+            sugEl.innerHTML = `
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hasonló találatok (koppints a cseréhez)</p>
+                <div class="flex flex-col gap-1.5">
+                    ${list.map((item) => {
+                        const realIdx = searchResultsCache.indexOf(item);
+                        return `
+                            <button type="button" onclick="selectOnlineSuggestion(${realIdx})" class="w-full text-left px-3 py-2 rounded-xl bg-slate-100 dark:bg-ios-darkSub hover:bg-ios-blue/10 active:scale-[0.99] transition flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.name)}${item.brand ? ` <span class="text-slate-400 font-normal">(${escapeHtml(item.brand)})</span>` : ''}</span>
+                                <span class="text-[11px] font-bold text-ios-blue whitespace-nowrap">${item.protein} g • ${item.calories} kcal</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
         function openAddModal(category = 'reggeli') {
             editingFoodId = null;
             baseData = null;
+            clearFoodSearchUI();
             document.getElementById('food-modal-title').textContent = 'Étel hozzáadása';
             document.getElementById('food-submit-btn').textContent = 'Hozzáadás a naplóhoz';
             document.getElementById('quick-templates-wrap').classList.remove('hidden');
@@ -966,6 +1098,7 @@
             if (!item) return;
 
             editingFoodId = id;
+            clearFoodSearchUI();
             document.getElementById('food-modal-title').textContent = 'Étel szerkesztése';
             document.getElementById('food-submit-btn').textContent = 'Módosítások mentése';
             document.getElementById('quick-templates-wrap').classList.add('hidden');
@@ -989,6 +1122,8 @@
         }
 
         function closeAddModal() {
+            clearTimeout(searchTimer);
+            clearFoodSearchUI();
             document.getElementById('add-modal').classList.add('hidden');
             editingFoodId = null;
             baseData = null;
@@ -1018,6 +1153,7 @@
         function applyTemplate(idx) {
             const tpl = state.customFoods[idx];
             if (!tpl) return;
+            clearFoodSearchUI();
             const qty = tpl.qty || 1;
             const unit = tpl.unit || 'adag';
             document.getElementById('food-name').value = tpl.name;
