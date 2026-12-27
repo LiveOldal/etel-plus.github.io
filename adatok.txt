@@ -9,12 +9,12 @@
         {
           "id": "f_1798375825243_9l3h",
           "name": "Zabkása",
-          "qty": 2,
+          "qty": 20,
           "unit": "g",
-          "amount": "2 g",
-          "category": "nasi",
-          "calories": 280,
-          "protein": 10
+          "amount": "20 g",
+          "category": "reggeli",
+          "calories": 2800,
+          "protein": 100
         }
       ],
       "creatine": false
