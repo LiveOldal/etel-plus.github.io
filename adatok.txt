@@ -5,18 +5,7 @@
   },
   "logs": {
     "2026-12-27": {
-      "meals": [
-        {
-          "id": "f_1798396988764_2wrd",
-          "name": "Banán",
-          "qty": 1,
-          "unit": "db",
-          "amount": "1 db",
-          "category": "reggeli",
-          "calories": 105,
-          "protein": 1.3
-        }
-      ],
+      "meals": [],
       "creatine": false
     }
   },
