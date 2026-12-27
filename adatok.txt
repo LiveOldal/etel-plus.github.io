@@ -12,7 +12,7 @@
           "qty": 2,
           "unit": "g",
           "amount": "2 g",
-          "category": "vacsora",
+          "category": "nasi",
           "calories": 280,
           "protein": 10
         }
