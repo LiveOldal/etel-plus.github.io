@@ -17,7 +17,7 @@
           "protein": 10
         }
       ],
-      "creatine": true
+      "creatine": false
     }
   },
   "customFoods": [
