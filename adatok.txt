@@ -25,6 +25,16 @@
           "category": "ebed",
           "calories": 546,
           "protein": 39
+        },
+        {
+          "id": "f_1798398526684_5liq",
+          "name": "Smashed Potatoes",
+          "qty": 0.5,
+          "unit": "tányér",
+          "amount": "0.5 tányér",
+          "category": "ebed",
+          "calories": 275,
+          "protein": 3
         }
       ],
       "creatine": false
