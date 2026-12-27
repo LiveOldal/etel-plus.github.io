@@ -15,6 +15,16 @@
           "category": "reggeli",
           "calories": 641,
           "protein": 3.4
+        },
+        {
+          "id": "f_1798398453967_30bb",
+          "name": "Halrudak",
+          "qty": 5,
+          "unit": "db",
+          "amount": "5 db",
+          "category": "ebed",
+          "calories": 546,
+          "protein": 39
         }
       ],
       "creatine": false
