@@ -11,14 +11,6 @@
   },
   "customFoods": [
     {
-      "name": "Zabkása",
-      "qty": 1,
-      "unit": "tányér",
-      "calories": 280,
-      "protein": 10,
-      "category": "reggeli"
-    },
-    {
       "name": "Tojás",
       "qty": 1,
       "unit": "db",
