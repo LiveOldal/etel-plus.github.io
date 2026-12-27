@@ -3,27 +3,22 @@
     "calories": 2800,
     "protein": 100
   },
-  "days": {
-    "2026-12-27": [
-      {
-        "id": "my5tmr4zcy0g",
-        "name": "Tojás",
-        "qty": 3,
-        "unit": "db",
-        "calories": 215,
-        "protein": 19
-      },
-      {
-        "id": "my5u2bc9tmfr",
-        "name": "Görög joghurt",
-        "qty": 10,
-        "unit": "evőkanál",
-        "calories": 130,
-        "protein": 20
-      }
-    ]
+  "logs": {
+    "2026-12-27": {
+      "meals": [
+        {
+          "id": "f_1798375825243_9l3h",
+          "name": "Zabkása",
+          "qty": 2,
+          "unit": "tányér",
+          "amount": "2 tányér",
+          "category": "reggeli",
+          "calories": 280,
+          "protein": 10
+        }
+      ],
+      "creatine": false
+    }
   },
-  "creatine": {
-    "2026-12-27": false
-  }
+  "customFoods": []
 }
