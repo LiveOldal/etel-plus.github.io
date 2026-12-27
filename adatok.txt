@@ -8,13 +8,13 @@
       "meals": [
         {
           "id": "f_1798397262454_a7l2",
-          "name": "Alma",
-          "qty": 1,
-          "unit": "db",
-          "amount": "1 db",
+          "name": "Hamburger",
+          "qty": 100,
+          "unit": "g",
+          "amount": "100 g",
           "category": "reggeli",
-          "calories": 26,
-          "protein": 0
+          "calories": 280,
+          "protein": 8.5
         }
       ],
       "creatine": false
