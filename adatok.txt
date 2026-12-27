@@ -12,6 +12,14 @@
         "unit": "db",
         "calories": 215,
         "protein": 19
+      },
+      {
+        "id": "my5u2bc9tmfr",
+        "name": "Görög joghurt",
+        "qty": 10,
+        "unit": "evőkanál",
+        "calories": 130,
+        "protein": 20
       }
     ]
   },
