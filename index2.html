@@ -368,7 +368,7 @@
                 <button onclick="logout()" class="w-full py-3 rounded-2xl bg-ios-red text-white text-xs font-bold active:scale-[0.98] transition">
                     Kijelentkezés (token törlése)
                 </button>
-                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.8 • Adatvédelem-fókuszú PWA</p>
+                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v1.9 • Adatvédelem-fókuszú PWA</p>
             </section>
         </main>
 
@@ -471,8 +471,8 @@
                         <input id="food-protein" type="number" min="0" step="0.1" value="0" oninput="handleFieldChange('protein')" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
                     </div>
                     <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-ios-green mb-1">Kalória *</label>
-                        <input id="food-cal" type="number" min="0" step="any" required placeholder="kcal" oninput="handleFieldChange('calories')" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <label class="block text-[11px] font-semibold text-ios-green mb-1">Kalória</label>
+                        <input id="food-cal" type="number" min="0" step="any" placeholder="kcal" oninput="handleFieldChange('calories')" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                 </div>
 
@@ -553,8 +553,8 @@
                         <input id="tpl-protein" type="number" min="0" step="0.1" value="0" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ios-blue">
                     </div>
                     <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-ios-green mb-1">Kalória *</label>
-                        <input id="tpl-cal" type="number" min="0" step="any" required placeholder="kcal" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
+                        <label class="block text-[11px] font-semibold text-ios-green mb-1">Kalória</label>
+                        <input id="tpl-cal" type="number" min="0" step="any" placeholder="kcal" class="ios-field w-full min-w-0 px-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ios-green">
                     </div>
                 </div>
 
@@ -664,6 +664,8 @@
         let baseData = null;
         let searchTimer = null;
         let searchResultsCache = [];
+        let isProgrammaticUpdate = false;
+        let manualEdits = { qty: false, protein: false, calories: false };
 
         function getTodayISO() { return formatISODate(new Date()); }
         function formatISODate(date) {
@@ -906,7 +908,24 @@
             }
         }
 
+        function setFoodFieldsProgrammatically({ name, qty, unit, calories, protein }) {
+            isProgrammaticUpdate = true;
+            try {
+                if (name !== undefined) document.getElementById('food-name').value = name;
+                if (qty !== undefined) document.getElementById('food-qty').value = qty;
+                if (unit !== undefined) document.getElementById('food-unit').value = unit;
+                if (calories !== undefined) document.getElementById('food-cal').value = calories;
+                if (protein !== undefined) document.getElementById('food-protein').value = protein;
+            } finally {
+                isProgrammaticUpdate = false;
+            }
+        }
+
         function handleFieldChange(changedField) {
+            if (!isProgrammaticUpdate && (changedField === 'qty' || changedField === 'protein' || changedField === 'calories')) {
+                manualEdits[changedField] = true;
+            }
+
             if (!document.getElementById('auto-scale-checkbox').checked) return;
 
             const qtyEl = document.getElementById('food-qty');
@@ -927,27 +946,32 @@
                 return;
             }
 
-            if (changedField === 'qty' || changedField === 'unit') {
-                if (!isNaN(qty) && qty >= 0 && baseData.grams > 0) {
-                    const currentGrams = qty * unitFactor;
-                    const ratio = currentGrams / baseData.grams;
-                    calEl.value = Math.round(baseData.calories * ratio);
-                    protEl.value = round1(baseData.protein * ratio);
+            isProgrammaticUpdate = true;
+            try {
+                if (changedField === 'qty' || changedField === 'unit') {
+                    if (!isNaN(qty) && qty >= 0 && baseData.grams > 0) {
+                        const currentGrams = qty * unitFactor;
+                        const ratio = currentGrams / baseData.grams;
+                        if (!manualEdits.calories) calEl.value = Math.round(baseData.calories * ratio);
+                        if (!manualEdits.protein) protEl.value = round1(baseData.protein * ratio);
+                    }
+                } else if (changedField === 'protein') {
+                    if (!isNaN(prot) && prot >= 0 && baseData.protein > 0) {
+                        const ratio = prot / baseData.protein;
+                        const newGrams = baseData.grams * ratio;
+                        if (!manualEdits.qty) qtyEl.value = round2(newGrams / unitFactor);
+                        if (!manualEdits.calories) calEl.value = Math.round(baseData.calories * ratio);
+                    }
+                } else if (changedField === 'calories') {
+                    if (!isNaN(cal) && cal >= 0 && baseData.calories > 0) {
+                        const ratio = cal / baseData.calories;
+                        const newGrams = baseData.grams * ratio;
+                        if (!manualEdits.qty) qtyEl.value = round2(newGrams / unitFactor);
+                        if (!manualEdits.protein) protEl.value = round1(baseData.protein * ratio);
+                    }
                 }
-            } else if (changedField === 'protein') {
-                if (!isNaN(prot) && prot >= 0 && baseData.protein > 0) {
-                    const ratio = prot / baseData.protein;
-                    const newGrams = baseData.grams * ratio;
-                    qtyEl.value = round2(newGrams / unitFactor);
-                    calEl.value = Math.round(baseData.calories * ratio);
-                }
-            } else if (changedField === 'calories') {
-                if (!isNaN(cal) && cal >= 0 && baseData.calories > 0) {
-                    const ratio = cal / baseData.calories;
-                    const newGrams = baseData.grams * ratio;
-                    qtyEl.value = round2(newGrams / unitFactor);
-                    protEl.value = round1(baseData.protein * ratio);
-                }
+            } finally {
+                isProgrammaticUpdate = false;
             }
         }
 
@@ -969,6 +993,20 @@
 
             const statusEl = document.getElementById('food-search-status');
             const query = document.getElementById('food-name').value.trim();
+
+            if (query === '') {
+                clearFoodSearchUI();
+                baseData = null;
+                setFoodFieldsProgrammatically({
+                    qty: manualEdits.qty ? undefined : 0,
+                    protein: manualEdits.protein ? undefined : 0,
+                    calories: manualEdits.calories ? undefined : 0
+                });
+                if (!manualEdits.qty && !manualEdits.protein && !manualEdits.calories) {
+                    manualEdits = { qty: false, protein: false, calories: false };
+                }
+                return;
+            }
 
             if (query.length < 3) {
                 clearFoodSearchUI();
@@ -1079,13 +1117,14 @@
         }
 
         function applyOnlineFood(item, overwriteName = true) {
-            if (overwriteName) {
-                document.getElementById('food-name').value = item.name;
-            }
-            document.getElementById('food-qty').value = 100;
-            document.getElementById('food-unit').value = item.unit || 'g';
-            document.getElementById('food-cal').value = item.calories;
-            document.getElementById('food-protein').value = item.protein;
+            manualEdits = { qty: false, protein: false, calories: false };
+            setFoodFieldsProgrammatically({
+                name: overwriteName ? item.name : undefined,
+                qty: 100,
+                unit: item.unit || 'g',
+                calories: item.calories,
+                protein: item.protein
+            });
             setBaseData(100, item.unit || 'g', item.calories, item.protein);
         }
 
@@ -1124,6 +1163,7 @@
         function openAddModal(category = 'reggeli') {
             editingFoodId = null;
             baseData = null;
+            manualEdits = { qty: false, protein: false, calories: false };
             clearFoodSearchUI();
             document.getElementById('food-modal-title').textContent = 'Étel hozzáadása';
             document.getElementById('food-submit-btn').textContent = 'Hozzáadás a naplóhoz';
@@ -1132,9 +1172,7 @@
             document.getElementById('delete-food-modal-btn').classList.add('hidden');
             document.getElementById('add-food-form').reset();
             document.getElementById('food-category').value = category;
-            document.getElementById('food-qty').value = 1;
-            document.getElementById('food-unit').value = 'adag';
-            document.getElementById('food-protein').value = 0;
+            setFoodFieldsProgrammatically({ qty: 1, unit: 'adag', protein: 0, calories: '' });
             document.getElementById('auto-scale-checkbox').checked = true;
             renderQuickTemplates();
             document.getElementById('add-modal').classList.remove('hidden');
@@ -1147,6 +1185,7 @@
             if (!item) return;
 
             editingFoodId = id;
+            manualEdits = { qty: false, protein: false, calories: false };
             clearFoodSearchUI();
             document.getElementById('food-modal-title').textContent = 'Étel szerkesztése';
             document.getElementById('food-submit-btn').textContent = 'Módosítások mentése';
@@ -1157,12 +1196,14 @@
             const qty = item.qty || 1;
             const unit = item.unit || 'adag';
 
-            document.getElementById('food-name').value = item.name;
-            document.getElementById('food-qty').value = qty;
-            document.getElementById('food-unit').value = unit;
+            setFoodFieldsProgrammatically({
+                name: item.name,
+                qty,
+                unit,
+                calories: item.calories,
+                protein: item.protein
+            });
             document.getElementById('food-category').value = item.category || 'reggeli';
-            document.getElementById('food-cal').value = item.calories;
-            document.getElementById('food-protein').value = item.protein;
             document.getElementById('auto-scale-checkbox').checked = true;
 
             setBaseData(qty, unit, item.calories, item.protein);
@@ -1176,6 +1217,7 @@
             document.getElementById('add-modal').classList.add('hidden');
             editingFoodId = null;
             baseData = null;
+            manualEdits = { qty: false, protein: false, calories: false };
         }
 
         function deleteEditingFood() {
@@ -1203,19 +1245,32 @@
             const tpl = state.customFoods[idx];
             if (!tpl) return;
             clearFoodSearchUI();
+            manualEdits = { qty: false, protein: false, calories: false };
             const qty = tpl.qty || 1;
             const unit = tpl.unit || 'adag';
-            document.getElementById('food-name').value = tpl.name;
-            document.getElementById('food-qty').value = qty;
-            document.getElementById('food-unit').value = unit;
-            document.getElementById('food-cal').value = tpl.calories;
-            document.getElementById('food-protein').value = tpl.protein || 0;
+            setFoodFieldsProgrammatically({
+                name: tpl.name,
+                qty,
+                unit,
+                calories: tpl.calories,
+                protein: tpl.protein || 0
+            });
             if (tpl.category) document.getElementById('food-category').value = tpl.category;
             setBaseData(qty, unit, tpl.calories, tpl.protein || 0);
         }
 
         function handleSaveFood(e) {
             e.preventDefault();
+            const calRaw = document.getElementById('food-cal').value.trim();
+            const protRaw = document.getElementById('food-protein').value.trim();
+            const calVal = calRaw === '' ? 0 : Number(calRaw);
+            const protVal = protRaw === '' ? 0 : Number(protRaw);
+
+            if ((isNaN(calVal) || calVal <= 0) && (isNaN(protVal) || protVal <= 0)) {
+                showToast('Adj meg legalább kalóriát vagy fehérjét!', 'error');
+                return;
+            }
+
             const qty = parseFloat(document.getElementById('food-qty').value) || 1;
             const unit = document.getElementById('food-unit').value;
             const foodData = {
@@ -1224,8 +1279,8 @@
                 unit,
                 amount: `${round2(qty)} ${unit}`,
                 category: document.getElementById('food-category').value,
-                calories: Math.round(Number(document.getElementById('food-cal').value) || 0),
-                protein: round1(Number(document.getElementById('food-protein').value) || 0)
+                calories: Math.round(Math.max(0, calVal)),
+                protein: round1(Math.max(0, protVal))
             };
 
             const log = getDayLog(currentDateStr);
@@ -1311,13 +1366,23 @@
 
         function handleSaveTemplate(e) {
             e.preventDefault();
+            const calRaw = document.getElementById('tpl-cal').value.trim();
+            const protRaw = document.getElementById('tpl-protein').value.trim();
+            const calVal = calRaw === '' ? 0 : Number(calRaw);
+            const protVal = protRaw === '' ? 0 : Number(protRaw);
+
+            if ((isNaN(calVal) || calVal <= 0) && (isNaN(protVal) || protVal <= 0)) {
+                showToast('Adj meg legalább kalóriát vagy fehérjét!', 'error');
+                return;
+            }
+
             const tpl = {
                 name: document.getElementById('tpl-name').value.trim(),
                 qty: parseFloat(document.getElementById('tpl-qty').value) || 1,
                 unit: document.getElementById('tpl-unit').value,
                 category: document.getElementById('tpl-category').value,
-                protein: round1(Number(document.getElementById('tpl-protein').value) || 0),
-                calories: Math.round(Number(document.getElementById('tpl-cal').value) || 0)
+                protein: round1(Math.max(0, protVal)),
+                calories: Math.round(Math.max(0, calVal))
             };
 
             if (editingTemplateIdx === null) {
