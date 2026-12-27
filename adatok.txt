@@ -5,7 +5,18 @@
   },
   "logs": {
     "2026-12-27": {
-      "meals": [],
+      "meals": [
+        {
+          "id": "f_1798397262454_a7l2",
+          "name": "Alma",
+          "qty": 1,
+          "unit": "db",
+          "amount": "1 db",
+          "category": "reggeli",
+          "calories": 26,
+          "protein": 0
+        }
+      ],
       "creatine": false
     }
   },
