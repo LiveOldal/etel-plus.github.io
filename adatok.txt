@@ -50,7 +50,18 @@
       "creatine": false
     },
     "2026-12-30": {
-      "meals": [],
+      "meals": [
+        {
+          "id": "f_1798649515496_mh1d",
+          "name": "Tojás",
+          "qty": 1,
+          "unit": "db",
+          "amount": "1 db",
+          "category": "reggeli",
+          "calories": 75,
+          "protein": 6.3
+        }
+      ],
       "creatine": false
     }
   },
