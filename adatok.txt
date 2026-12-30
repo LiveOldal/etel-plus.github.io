@@ -90,6 +90,16 @@
           "category": "nasi",
           "calories": 798,
           "protein": 22
+        },
+        {
+          "id": "f_1798669330512_wnp3",
+          "name": "Pizza Sonkás",
+          "qty": 1,
+          "unit": "tányér",
+          "amount": "1 tányér",
+          "category": "vacsora",
+          "calories": 767,
+          "protein": 38.5
         }
       ],
       "creatine": false
@@ -120,6 +130,14 @@
     }
   },
   "customFoods": [
+    {
+      "name": "Pizza Sonkás",
+      "qty": 1,
+      "unit": "tányér",
+      "calories": 767,
+      "protein": 38.5,
+      "category": "vacsora"
+    },
     {
       "name": "Tejfol",
       "qty": 2,
