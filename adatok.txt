@@ -70,6 +70,16 @@
           "category": "ebed",
           "calories": 585,
           "protein": 16.5
+        },
+        {
+          "id": "f_1798652322836_a73q",
+          "name": "Tejfol",
+          "qty": 2,
+          "unit": "evőkanál",
+          "amount": "2 evőkanál",
+          "category": "ebed",
+          "calories": 40,
+          "protein": 0.9
         }
       ],
       "creatine": false
@@ -100,6 +110,14 @@
     }
   },
   "customFoods": [
+    {
+      "name": "Tejfol",
+      "qty": 2,
+      "unit": "evőkanál",
+      "calories": 40,
+      "protein": 0.9,
+      "category": "ebed"
+    },
     {
       "name": "Nokedli",
       "qty": 1,
