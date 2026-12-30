@@ -54,12 +54,12 @@
         {
           "id": "f_1798648148472_6022",
           "name": "Csirke Mellfilé",
-          "qty": 1,
+          "qty": 2,
           "unit": "tányér",
-          "amount": "1 tányér",
+          "amount": "2 tányér",
           "category": "reggeli",
-          "calories": 497,
-          "protein": 87.5
+          "calories": 994,
+          "protein": 175
         }
       ],
       "creatine": false
