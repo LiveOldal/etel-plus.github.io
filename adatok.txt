@@ -92,7 +92,7 @@
           "protein": 22
         }
       ],
-      "creatine": false
+      "creatine": true
     },
     "2026-12-31": {
       "meals": [],
