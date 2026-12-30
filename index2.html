@@ -169,9 +169,8 @@
                             <circle id="calorie-ring" cx="70" cy="70" r="40" fill="none" stroke="#34C759" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.327" stroke-dashoffset="251.327" class="ring-progress" />
                         </svg>
                         <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
-                            <span id="ring-center-prot" class="text-base font-extrabold tracking-tight leading-none text-ios-blue">0 g</span>
-                            <span id="ring-center-cal" class="text-xs font-bold leading-tight mt-1 text-ios-green">0 kcal</span>
-                            <span id="ring-center-sub" class="text-[11px] font-medium text-slate-400 mt-0.5">bejegyezve</span>
+                            <span id="ring-center-prot" class="text-lg font-extrabold tracking-tight leading-none text-ios-blue">0 g</span>
+                            <span id="ring-center-cal" class="text-sm font-bold leading-tight mt-1 text-ios-green">0 kcal</span>
                         </div>
                     </div>
                 </div>
@@ -908,19 +907,14 @@
             // Kör közepe: fix színek, egészre kerekített bejegyzett értékek
             const centerProtEl = document.getElementById('ring-center-prot');
             const centerCalEl = document.getElementById('ring-center-cal');
-            const centerSubEl = document.getElementById('ring-center-sub');
 
             centerProtEl.textContent = `${Math.round(totals.protein)} g`;
-            centerProtEl.className = 'text-base font-extrabold tracking-tight leading-none text-ios-blue';
+            centerProtEl.className = 'text-lg font-extrabold tracking-tight leading-none text-ios-blue';
             centerProtEl.style.color = protColor;
 
             centerCalEl.textContent = `${Math.round(totals.calories)} kcal`;
-            centerCalEl.className = 'text-xs font-bold leading-tight mt-1 text-ios-green';
+            centerCalEl.className = 'text-sm font-bold leading-tight mt-1 text-ios-green';
             centerCalEl.style.color = calColor;
-
-            if (centerSubEl) {
-                centerSubEl.textContent = 'bejegyezve';
-            }
 
             const taken = Boolean(log.creatine);
             const sw = document.getElementById('creatine-switch');
