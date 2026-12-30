@@ -115,13 +115,13 @@
 
         <!-- Felső fejléc -->
         <header class="sticky top-0 z-30 bg-ios-bg/85 dark:bg-ios-darkBg/85 backdrop-blur-xl px-5 pt-5 pb-3 flex items-center justify-between border-b border-black/[0.04] dark:border-white/[0.08]">
-            <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goToDiaryHome()" class="flex items-center gap-2.5 text-left rounded-2xl active:scale-95 transition focus:outline-none">
                 <img src="favicon.ico" alt="Étel +" class="w-9 h-9 rounded-2xl shadow-sm object-cover bg-white dark:bg-ios-darkCard">
                 <div>
                     <h1 class="text-xl font-bold tracking-tight leading-none">Étel <span class="text-ios-green">+</span></h1>
                     <p id="header-subtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Napi napló</p>
                 </div>
-            </div>
+            </button>
             <div class="flex items-center gap-2">
                 <button id="header-sync-btn" onclick="syncWithGitHub('push')" title="Gyors mentés GitHubra" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white dark:bg-ios-darkCard text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-soft dark:shadow-soft-dark hover:opacity-80 active:scale-95 transition whitespace-nowrap">
                     <span id="sync-dot" class="w-2 h-2 rounded-full bg-ios-green"></span>
@@ -169,9 +169,9 @@
                             <circle id="calorie-ring" cx="70" cy="70" r="40" fill="none" stroke="#34C759" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.327" stroke-dashoffset="251.327" class="ring-progress" />
                         </svg>
                         <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
-                            <span id="ring-center-prot" class="text-base font-extrabold tracking-tight leading-none text-ios-blue">120 g</span>
-                            <span id="ring-center-cal" class="text-xs font-bold leading-tight mt-1 text-ios-green">2000 kcal</span>
-                            <span id="ring-center-sub" class="text-[11px] font-medium text-slate-400 mt-0.5">hiányzik</span>
+                            <span id="ring-center-prot" class="text-base font-extrabold tracking-tight leading-none text-ios-blue">0 g</span>
+                            <span id="ring-center-cal" class="text-xs font-bold leading-tight mt-1 text-ios-green">0 kcal</span>
+                            <span id="ring-center-sub" class="text-[11px] font-medium text-slate-400 mt-0.5">bejegyezve</span>
                         </div>
                     </div>
                 </div>
@@ -268,7 +268,7 @@
         </main>
 
         <!-- =================================================================== -->
-        <!-- 3. FÜL: STATISZTIKA / TRENDEK                                       -->
+        <!-- 3. FÜL: STATISZTIKÁK / TRENDEK                                      -->
         <!-- =================================================================== -->
         <main id="tab-stats" class="px-4 pt-4 space-y-4 hidden animate-fade-in">
             <!-- 7 napos kalória oszlopdiagram -->
@@ -418,7 +418,7 @@
 
             <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center justify-center gap-1 text-slate-400 transition">
                 <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                <span class="text-[10px] font-bold">Trendek</span>
+                <span class="text-[10px] font-bold">Statisztikák</span>
             </button>
 
             <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-1 text-slate-400 transition">
@@ -785,6 +785,12 @@
             localStorage.setItem(STORAGE_DATA, JSON.stringify(state));
         }
 
+        function goToDiaryHome() {
+            currentDateStr = getTodayISO();
+            switchTab('diary');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function switchTab(tab) {
             ['diary', 'templates', 'stats', 'settings'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
@@ -797,7 +803,7 @@
             const titles = {
                 diary: 'Napi napló',
                 templates: 'Gyors sablonok',
-                stats: 'Statisztika és trendek',
+                stats: 'Statisztikák',
                 settings: 'Beállítások és GitHub'
             };
             document.getElementById('header-subtitle').textContent = titles[tab];
@@ -899,21 +905,21 @@
             calPctEl.style.color = calColor;
             document.getElementById('cal-remaining').textContent = `${Math.round(calMissing)} kcal`;
 
-            // Kör közepe: fix színek, hiányzó értékek
+            // Kör közepe: fix színek, egészre kerekített bejegyzett értékek
             const centerProtEl = document.getElementById('ring-center-prot');
             const centerCalEl = document.getElementById('ring-center-cal');
             const centerSubEl = document.getElementById('ring-center-sub');
 
-            centerProtEl.textContent = `${Math.round(protMissing)} g`;
+            centerProtEl.textContent = `${Math.round(totals.protein)} g`;
             centerProtEl.className = 'text-base font-extrabold tracking-tight leading-none text-ios-blue';
             centerProtEl.style.color = protColor;
 
-            centerCalEl.textContent = `${Math.round(calMissing)} kcal`;
+            centerCalEl.textContent = `${Math.round(totals.calories)} kcal`;
             centerCalEl.className = 'text-xs font-bold leading-tight mt-1 text-ios-green';
             centerCalEl.style.color = calColor;
 
             if (centerSubEl) {
-                centerSubEl.textContent = 'hiányzik';
+                centerSubEl.textContent = 'bejegyezve';
             }
 
             const taken = Boolean(log.creatine);
