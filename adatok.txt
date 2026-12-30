@@ -50,18 +50,7 @@
       "creatine": false
     },
     "2026-12-30": {
-      "meals": [
-        {
-          "id": "f_1798647712378_75ih",
-          "name": "Csirke Mellfilé",
-          "qty": 2,
-          "unit": "tányér",
-          "amount": "2 tányér",
-          "category": "ebed",
-          "calories": 994,
-          "protein": 175
-        }
-      ],
+      "meals": [],
       "creatine": false
     }
   },
