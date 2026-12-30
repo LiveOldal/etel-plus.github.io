@@ -50,7 +50,18 @@
       "creatine": false
     },
     "2026-12-30": {
-      "meals": [],
+      "meals": [
+        {
+          "id": "f_1798648148472_6022",
+          "name": "Csirke Mellfilé",
+          "qty": 1,
+          "unit": "tányér",
+          "amount": "1 tányér",
+          "category": "reggeli",
+          "calories": 497,
+          "protein": 87.5
+        }
+      ],
       "creatine": false
     }
   },
