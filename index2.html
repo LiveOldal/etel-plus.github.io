@@ -171,7 +171,7 @@
                         <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pointer-events-none">
                             <span id="ring-center-prot" class="text-sm font-extrabold tracking-tight leading-none text-ios-blue">120 g</span>
                             <span id="ring-center-cal" class="text-[11px] font-bold leading-tight text-ios-green mt-1">2000 kcal</span>
-                            <span class="text-[9px] font-medium text-slate-400 mt-0.5">hátra</span>
+                            <span id="ring-center-sub" class="text-[9px] font-medium text-slate-400 mt-0.5">hátra</span>
                         </div>
                     </div>
 
@@ -848,41 +848,64 @@
             }, { calories: 0, protein: 0 });
 
             const pGoal = Math.max(1, Number(state.goals.protein) || 120);
+            const protOver = totals.protein > pGoal;
             const protRemaining = pGoal - totals.protein;
-            const protPct = Math.min(100, Math.round((totals.protein / pGoal) * 100));
+            const protPctRaw = Math.round((totals.protein / pGoal) * 100);
 
             // Külső kör: Fehérje (r = 56)
             const protCircumference = 2 * Math.PI * 56;
             const protOffset = protCircumference - (Math.min(1, totals.protein / pGoal) * protCircumference);
+            const protColor = protOver ? '#34C759' : '#007AFF';
             const protRing = document.getElementById('protein-ring');
             protRing.style.strokeDashoffset = protOffset;
-            protRing.setAttribute('stroke', protRemaining < 0 ? '#34C759' : '#007AFF');
+            protRing.setAttribute('stroke', protColor);
+
+            const protPctEl = document.getElementById('prot-percent');
+            protPctEl.textContent = `${protPctRaw}%`;
+            protPctEl.className = `text-[11px] font-bold whitespace-nowrap ${protOver ? 'text-ios-green' : 'text-ios-blue'}`;
 
             document.getElementById('prot-remaining').textContent = `${Math.round(Math.abs(protRemaining))} g`;
-            document.getElementById('prot-remaining-label').textContent = protRemaining < 0 ? 'Többlet' : 'Hátra';
+            document.getElementById('prot-remaining-label').textContent = protOver ? 'Többlet' : 'Hátra';
             document.getElementById('prot-summary').textContent = `${round1(totals.protein)} / ${pGoal} g`;
-            document.getElementById('prot-percent').textContent = `${protPct}%`;
 
             // Belső kör: Kalória (r = 40)
             const goalCal = Math.max(1, Number(state.goals.calories) || 2000);
+            const calOver = totals.calories > goalCal;
             const calRemaining = goalCal - totals.calories;
-            const calPct = Math.min(100, Math.round((totals.calories / goalCal) * 100));
+            const calPctRaw = Math.round((totals.calories / goalCal) * 100);
 
             const calCircumference = 2 * Math.PI * 40;
             const calOffset = calCircumference - (Math.min(1, totals.calories / goalCal) * calCircumference);
+            const calColor = calOver ? '#FF3B30' : '#34C759';
             const calRing = document.getElementById('calorie-ring');
             calRing.style.strokeDashoffset = calOffset;
-            calRing.setAttribute('stroke', totals.calories > goalCal ? '#FF3B30' : '#34C759');
+            calRing.setAttribute('stroke', calColor);
+
+            const calPctEl = document.getElementById('cal-percent');
+            calPctEl.textContent = `${calPctRaw}%`;
+            calPctEl.className = `text-[11px] font-bold whitespace-nowrap ${calOver ? 'text-ios-red' : 'text-ios-green'}`;
 
             document.getElementById('cal-remaining').textContent = `${Math.round(Math.abs(calRemaining))} kcal`;
-            document.getElementById('cal-remaining-label').textContent = calRemaining < 0 ? 'Többlet' : 'Hátra';
+            document.getElementById('cal-remaining-label').textContent = calOver ? 'Többlet' : 'Hátra';
             document.getElementById('cal-summary').textContent = `${Math.round(totals.calories)} / ${goalCal} kcal`;
-            document.getElementById('cal-percent').textContent = `${calPct}%`;
-            document.getElementById('cal-percent').className = `text-[11px] font-bold whitespace-nowrap ${totals.calories > goalCal ? 'text-ios-red' : 'text-ios-green'}`;
 
-            // Kör közepe
-            document.getElementById('ring-center-prot').textContent = `${Math.round(Math.abs(protRemaining))} g`;
-            document.getElementById('ring-center-cal').textContent = `${Math.round(Math.abs(calRemaining))} kcal`;
+            // Kör közepe: szinkronban a gyűrűk színével és a státusszal
+            const centerProtEl = document.getElementById('ring-center-prot');
+            const centerCalEl = document.getElementById('ring-center-cal');
+            const centerSubEl = document.getElementById('ring-center-sub');
+
+            centerProtEl.textContent = `${Math.round(Math.abs(protRemaining))} g`;
+            centerProtEl.className = `text-sm font-extrabold tracking-tight leading-none ${protOver ? 'text-ios-green' : 'text-ios-blue'}`;
+
+            centerCalEl.textContent = `${Math.round(Math.abs(calRemaining))} kcal`;
+            centerCalEl.className = `text-[11px] font-bold leading-tight mt-1 ${calOver ? 'text-ios-red' : 'text-ios-green'}`;
+
+            if (centerSubEl) {
+                if (protOver && calOver) centerSubEl.textContent = 'többlet';
+                else if (protOver) centerSubEl.textContent = 'fehérje +';
+                else if (calOver) centerSubEl.textContent = 'kcal +';
+                else centerSubEl.textContent = 'hátra';
+            }
 
             const taken = Boolean(log.creatine);
             const sw = document.getElementById('creatine-switch');
