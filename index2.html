@@ -68,9 +68,6 @@
         .ring-progress {
             transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
         }
-        .bar-progress {
-            transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-        }
         .pb-safe { padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); }
         @keyframes slideUp {
             from { transform: translateY(100%); opacity: 0; }
@@ -155,54 +152,68 @@
                 </button>
             </div>
 
-            <!-- Összefoglaló kártya: Fehérjegyűrű (elöl) és Kalória sáv (alatta) -->
-            <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 sm:p-5 shadow-soft dark:shadow-soft-dark space-y-5">
-                <div class="flex items-center justify-between gap-3 sm:gap-4">
-                    <!-- SVG Fehérjegyűrű -->
-                    <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex-shrink-0 flex items-center justify-center">
-                        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                            <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="11" class="text-slate-100 dark:text-ios-darkSub" />
-                            <circle id="protein-ring" cx="60" cy="60" r="50" fill="none" stroke="#007AFF" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.159" stroke-dashoffset="314.159" class="ring-progress" />
+            <!-- Összefoglaló kártya: Dupla gyűrű (Külső: Fehérje, Belső: Kalória) + mindkét adatblokk -->
+            <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 sm:p-5 shadow-soft dark:shadow-soft-dark">
+                <div class="flex items-center justify-between gap-4">
+                    <!-- SVG Dupla gyűrű -->
+                    <div class="relative w-36 h-36 sm:w-40 sm:h-40 flex-shrink-0 flex items-center justify-center">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 140 140">
+                            <!-- Külső kör pálya (Fehérje) -->
+                            <circle cx="70" cy="70" r="56" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-100 dark:text-ios-darkSub" />
+                            <!-- Külső kör haladás (Fehérje) -->
+                            <circle id="protein-ring" cx="70" cy="70" r="56" fill="none" stroke="#007AFF" stroke-width="10" stroke-linecap="round" stroke-dasharray="351.858" stroke-dashoffset="351.858" class="ring-progress" />
+
+                            <!-- Belső kör pálya (Kalória) -->
+                            <circle cx="70" cy="70" r="40" fill="none" stroke="currentColor" stroke-width="9" class="text-slate-100 dark:text-ios-darkSub" />
+                            <!-- Belső kör haladás (Kalória) -->
+                            <circle id="calorie-ring" cx="70" cy="70" r="40" fill="none" stroke="#34C759" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.327" stroke-dashoffset="251.327" class="ring-progress" />
                         </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
-                            <span id="prot-remaining" class="text-2xl font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">120</span>
-                            <span id="prot-remaining-label" class="text-[11px] font-medium text-slate-400 mt-1">g hátra</span>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pointer-events-none">
+                            <span id="ring-center-prot" class="text-sm font-extrabold tracking-tight leading-none text-ios-blue">120 g</span>
+                            <span id="ring-center-cal" class="text-[11px] font-bold leading-tight text-ios-green mt-1">2000 kcal</span>
+                            <span class="text-[9px] font-medium text-slate-400 mt-0.5">hátra</span>
                         </div>
                     </div>
 
-                    <!-- Részletes fehérje számok -->
-                    <div class="flex-1 min-w-0 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full bg-ios-blue flex-shrink-0"></span>
-                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">Elfogyasztott</span>
+                    <!-- Részletes adatok mindkét körhöz -->
+                    <div class="flex-1 min-w-0 space-y-3">
+                        <!-- Külső kör: Fehérje -->
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-ios-blue flex-shrink-0"></span>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-white truncate">Fehérje</span>
+                                </div>
+                                <span id="prot-percent" class="text-[11px] font-bold text-ios-blue whitespace-nowrap">0%</span>
                             </div>
-                            <span id="prot-consumed" class="text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">0 g</span>
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600 flex-shrink-0"></span>
-                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">Napi cél</span>
+                            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pl-4">
+                                <span>Elfogyasztott / Cél</span>
+                                <span id="prot-summary" class="font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">0 / 120 g</span>
                             </div>
-                            <span id="prot-goal" class="text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">120 g</span>
-                        </div>
-                        <div class="pt-2 border-t border-slate-100 dark:border-ios-darkSub">
-                            <div class="flex items-center justify-between text-[11px] font-semibold">
-                                <span class="text-slate-400">Haladás</span>
-                                <span id="prot-percent" class="text-ios-blue">0%</span>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 pl-4">
+                                <span id="prot-remaining-label">Hátra</span>
+                                <span id="prot-remaining" class="font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">120 g</span>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Kalória progress bar -->
-                <div class="pt-4 border-t border-slate-100 dark:border-ios-darkSub space-y-1.5">
-                    <div class="flex items-center justify-between text-xs gap-2">
-                        <span class="font-semibold text-slate-700 dark:text-slate-200">Kalória</span>
-                        <span id="text-calories" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">0 / 2000 kcal</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-slate-100 dark:bg-ios-darkSub rounded-full overflow-hidden">
-                        <div id="bar-calories" class="h-full bg-ios-green rounded-full bar-progress" style="width: 0%"></div>
+                        <!-- Belső kör: Kalória -->
+                        <div class="pt-2.5 border-t border-slate-100 dark:border-ios-darkSub space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-ios-green flex-shrink-0"></span>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-white truncate">Kalória</span>
+                                </div>
+                                <span id="cal-percent" class="text-[11px] font-bold text-ios-green whitespace-nowrap">0%</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pl-4">
+                                <span>Elfogyasztott / Cél</span>
+                                <span id="cal-summary" class="font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">0 / 2000 kcal</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 pl-4">
+                                <span id="cal-remaining-label">Hátra</span>
+                                <span id="cal-remaining" class="font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">2000 kcal</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -673,7 +684,6 @@
         let editingFoodId = null;
         let editingTemplateIdx = null;
 
-        // Egységes űrlap-állapot mind az étel ('food'), mind a sablon ('tpl') modálhoz
         const formCtx = {
             food: {
                 ids: {
@@ -841,24 +851,38 @@
             const protRemaining = pGoal - totals.protein;
             const protPct = Math.min(100, Math.round((totals.protein / pGoal) * 100));
 
-            const circumference = 2 * Math.PI * 50;
-            const offset = circumference - (Math.min(1, totals.protein / pGoal) * circumference);
-            const ring = document.getElementById('protein-ring');
-            ring.style.strokeDashoffset = offset;
-            ring.setAttribute('stroke', protRemaining < 0 ? '#34C759' : '#007AFF');
+            // Külső kör: Fehérje (r = 56)
+            const protCircumference = 2 * Math.PI * 56;
+            const protOffset = protCircumference - (Math.min(1, totals.protein / pGoal) * protCircumference);
+            const protRing = document.getElementById('protein-ring');
+            protRing.style.strokeDashoffset = protOffset;
+            protRing.setAttribute('stroke', protRemaining < 0 ? '#34C759' : '#007AFF');
 
-            document.getElementById('prot-remaining').textContent = Math.round(Math.abs(protRemaining));
-            document.getElementById('prot-remaining-label').textContent = protRemaining < 0 ? 'g többlet' : 'g hátra';
-            document.getElementById('prot-consumed').textContent = `${round1(totals.protein)} g`;
-            document.getElementById('prot-goal').textContent = `${pGoal} g`;
+            document.getElementById('prot-remaining').textContent = `${Math.round(Math.abs(protRemaining))} g`;
+            document.getElementById('prot-remaining-label').textContent = protRemaining < 0 ? 'Többlet' : 'Hátra';
+            document.getElementById('prot-summary').textContent = `${round1(totals.protein)} / ${pGoal} g`;
             document.getElementById('prot-percent').textContent = `${protPct}%`;
 
+            // Belső kör: Kalória (r = 40)
             const goalCal = Math.max(1, Number(state.goals.calories) || 2000);
-            const calPct = Math.min(100, (totals.calories / goalCal) * 100);
-            const calBar = document.getElementById('bar-calories');
-            calBar.style.width = `${calPct}%`;
-            calBar.className = `h-full rounded-full bar-progress ${totals.calories > goalCal ? 'bg-ios-red' : 'bg-ios-green'}`;
-            document.getElementById('text-calories').textContent = `${Math.round(totals.calories)} / ${goalCal} kcal`;
+            const calRemaining = goalCal - totals.calories;
+            const calPct = Math.min(100, Math.round((totals.calories / goalCal) * 100));
+
+            const calCircumference = 2 * Math.PI * 40;
+            const calOffset = calCircumference - (Math.min(1, totals.calories / goalCal) * calCircumference);
+            const calRing = document.getElementById('calorie-ring');
+            calRing.style.strokeDashoffset = calOffset;
+            calRing.setAttribute('stroke', totals.calories > goalCal ? '#FF3B30' : '#34C759');
+
+            document.getElementById('cal-remaining').textContent = `${Math.round(Math.abs(calRemaining))} kcal`;
+            document.getElementById('cal-remaining-label').textContent = calRemaining < 0 ? 'Többlet' : 'Hátra';
+            document.getElementById('cal-summary').textContent = `${Math.round(totals.calories)} / ${goalCal} kcal`;
+            document.getElementById('cal-percent').textContent = `${calPct}%`;
+            document.getElementById('cal-percent').className = `text-[11px] font-bold whitespace-nowrap ${totals.calories > goalCal ? 'text-ios-red' : 'text-ios-green'}`;
+
+            // Kör közepe
+            document.getElementById('ring-center-prot').textContent = `${Math.round(Math.abs(protRemaining))} g`;
+            document.getElementById('ring-center-cal').textContent = `${Math.round(Math.abs(calRemaining))} kcal`;
 
             const taken = Boolean(log.creatine);
             const sw = document.getElementById('creatine-switch');
