@@ -50,7 +50,18 @@
       "creatine": false
     },
     "2026-12-30": {
-      "meals": [],
+      "meals": [
+        {
+          "id": "f_1798652274199_nbcu",
+          "name": "Csirkecomb",
+          "qty": 2,
+          "unit": "db",
+          "amount": "2 db",
+          "category": "ebed",
+          "calories": 116,
+          "protein": 7.9
+        }
+      ],
       "creatine": false
     },
     "2026-12-31": {
@@ -79,6 +90,14 @@
     }
   },
   "customFoods": [
+    {
+      "name": "Csirkecomb",
+      "qty": 2,
+      "unit": "db",
+      "calories": 116,
+      "protein": 7.9,
+      "category": "ebed"
+    },
     {
       "name": "Tojás",
       "qty": 1,
