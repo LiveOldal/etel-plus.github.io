@@ -51,7 +51,7 @@
     },
     "2026-12-30": {
       "meals": [],
-      "creatine": true
+      "creatine": false
     },
     "2026-12-31": {
       "meals": [],
