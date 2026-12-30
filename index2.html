@@ -110,6 +110,10 @@
     <!-- Értesítési üzenetsáv (Toast) -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
+    <!-- Rejtett fájl inputok: Kamera és Galéria -->
+    <input id="camera-file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelected(event)">
+    <input id="gallery-file-input" type="file" accept="image/*" class="hidden" onchange="handleImageSelected(event)">
+
     <!-- Fő alkalmazás konténer -->
     <div class="max-w-lg mx-auto min-h-screen flex flex-col relative pb-28">
 
@@ -175,7 +179,7 @@
                     </div>
                 </div>
 
-                <!-- Részletes adatok mindkét körhöz (4 soros elrendezés, nagyobb szövegek, törésbiztos) -->
+                <!-- Részletes adatok mindkét körhöz -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100 dark:border-ios-darkSub">
                     <!-- Külső kör: Fehérje -->
                     <div class="space-y-1.5 min-w-0">
@@ -267,10 +271,9 @@
         </main>
 
         <!-- =================================================================== -->
-        <!-- 3. FÜL: STATISZTIKÁK / TRENDEK                                      -->
+        <!-- 3. FÜL: STATISZTIKÁK                                                -->
         <!-- =================================================================== -->
         <main id="tab-stats" class="px-4 pt-4 space-y-4 hidden animate-fade-in">
-            <!-- 7 napos kalória oszlopdiagram -->
             <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -282,7 +285,6 @@
                 <div class="relative h-48 pt-6 pb-2 flex items-end justify-between gap-2" id="stats-cal-chart"></div>
             </section>
 
-            <!-- 7 napos fehérje oszlopdiagram -->
             <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -294,7 +296,6 @@
                 <div class="relative h-48 pt-6 pb-2 flex items-end justify-between gap-2" id="stats-prot-chart"></div>
             </section>
 
-            <!-- Átlagok kártyák -->
             <div class="grid grid-cols-2 gap-3">
                 <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-soft dark:shadow-soft-dark">
                     <span class="text-xs font-medium text-slate-400">7 napos átlag</span>
@@ -308,7 +309,6 @@
                 </div>
             </div>
 
-            <!-- 7 napos kreatin követés -->
             <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark space-y-3">
                 <h2 class="text-base font-bold text-slate-900 dark:text-white">Kreatin (elmúlt 7 nap)</h2>
                 <div id="stats-creatine-row" class="flex items-center justify-between gap-2 pt-1"></div>
@@ -340,6 +340,23 @@
                 </div>
                 <button onclick="saveGoals()" class="w-full py-3 rounded-2xl bg-ios-green text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
                     Célok mentése
+                </button>
+            </section>
+
+            <!-- Képfelismerő AI (opcionális kulcs) -->
+            <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-ios-blue/15 text-ios-blue flex items-center justify-center">
+                        <i data-lucide="scan-search" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">Képfelismerés (AI)</h2>
+                        <p class="text-[11px] text-slate-400">OpenAI Vision kulcs a pontos étel/ital felismeréshez</p>
+                    </div>
+                </div>
+                <input id="vision-api-key" type="password" placeholder="sk-... (opcionális, helyben marad)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                <button onclick="saveVisionKey()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-slate-800 dark:text-slate-100 text-xs font-bold active:scale-[0.98] transition">
+                    AI kulcs mentése
                 </button>
             </section>
 
@@ -388,10 +405,23 @@
                 <button onclick="logout()" class="w-full py-3 rounded-2xl bg-ios-red text-white text-xs font-bold active:scale-[0.98] transition">
                     Kijelentkezés (token törlése)
                 </button>
-                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v2.0 • Adatvédelem-fókuszú PWA</p>
+                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v2.1 • Adatvédelem-fókuszú PWA</p>
             </section>
         </main>
 
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- KÉPKERESŐ POPOVER MENÜ (Jobb kattintás / Hosszan nyomás a + gombon) -->
+    <!-- =================================================================== -->
+    <div id="plus-menu-backdrop" onclick="closePlusMenu()" class="fixed inset-0 z-40 hidden bg-black/20 backdrop-blur-[1px]"></div>
+    <div id="plus-menu" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden flex items-center gap-3 px-4 py-3 rounded-3xl bg-white/95 dark:bg-ios-darkCard/95 backdrop-blur-xl shadow-2xl border border-black/[0.08] dark:border-white/[0.12] animate-fade-in">
+        <button type="button" onclick="triggerImageSource('camera')" aria-label="Kamera" title="Fotózás kamerával" class="w-12 h-12 rounded-2xl bg-ios-blue/12 text-ios-blue hover:bg-ios-blue hover:text-white flex items-center justify-center active:scale-90 transition">
+            <i data-lucide="camera" class="w-6 h-6"></i>
+        </button>
+        <button type="button" onclick="triggerImageSource('gallery')" aria-label="Galéria" title="Kiválasztás galériából" class="w-12 h-12 rounded-2xl bg-ios-green/12 text-ios-green hover:bg-ios-green hover:text-white flex items-center justify-center active:scale-90 transition">
+            <i data-lucide="image" class="w-6 h-6"></i>
+        </button>
     </div>
 
     <!-- =================================================================== -->
@@ -410,7 +440,7 @@
             </button>
 
             <div class="flex items-center justify-center">
-                <button onclick="openAddModal('reggeli')" aria-label="Új étel hozzáadása" class="w-14 h-14 -mt-7 rounded-full bg-ios-green text-white shadow-fab flex items-center justify-center active:scale-90 hover:brightness-105 transition border-4 border-ios-bg dark:border-ios-darkBg">
+                <button id="fab-plus-btn" type="button" aria-label="Új étel hozzáadása" class="w-14 h-14 -mt-7 rounded-full bg-ios-green text-white shadow-fab flex items-center justify-center active:scale-90 hover:brightness-105 transition border-4 border-ios-bg dark:border-ios-darkBg select-none">
                     <i data-lucide="plus" class="w-7 h-7 stroke-[2.8]"></i>
                 </button>
             </div>
@@ -437,6 +467,15 @@
                 <button onclick="closeAddModal()" aria-label="Bezárás" class="p-2 rounded-full bg-slate-100 dark:bg-ios-darkSub text-slate-500 active:scale-90 transition">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
+            </div>
+
+            <!-- Képfelismerés előnézet / státusz -->
+            <div id="image-recognition-banner" class="hidden mb-4 p-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub flex items-center gap-3">
+                <img id="recognized-image-preview" src="" alt="Feltöltött kép" class="w-14 h-14 rounded-xl object-cover flex-shrink-0 bg-slate-200 dark:bg-ios-darkCard">
+                <div class="min-w-0 flex-1">
+                    <p id="recognized-image-title" class="text-xs font-bold text-slate-900 dark:text-white truncate">Kép elemzése...</p>
+                    <p id="recognized-image-desc" class="text-[11px] text-slate-500 dark:text-slate-400">Mezők automatikus kitöltése</p>
+                </div>
             </div>
 
             <!-- Gyors sablonok (csak új étel hozzáadásakor) -->
@@ -558,7 +597,6 @@
                     </div>
                 </div>
 
-                <!-- Internetes keresési állapot / javaslatok sablonoknál is -->
                 <div id="tpl-search-status" class="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400"></div>
                 <div id="tpl-suggestions" class="hidden space-y-1.5"></div>
 
@@ -604,6 +642,7 @@
         const FILE_PATH = 'adatok.txt';
         const BRANCH = 'main';
         const TOKEN_KEY = 'etel_plus_token';
+        const VISION_KEY = 'etel_plus_vision_key';
         const STORAGE_DATA = 'etel_plus_data_v1';
 
         const token = localStorage.getItem(TOKEN_KEY);
@@ -692,6 +731,7 @@
 
         let editingFoodId = null;
         let editingTemplateIdx = null;
+        let currentPreviewObjectUrl = null;
 
         const formCtx = {
             food: {
@@ -791,6 +831,7 @@
         }
 
         function switchTab(tab) {
+            closePlusMenu();
             ['diary', 'templates', 'stats', 'settings'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
                 const navBtn = document.getElementById(`nav-${t}`);
@@ -811,6 +852,222 @@
             if (tab === 'settings') renderSettings();
             if (tab === 'diary') renderDiary();
             lucide.createIcons();
+        }
+
+        // ===================================================================
+        // ALSÓ + GOMB: KATTINTÁS, JOBB KATTINTÁS, HOSSZAN NYOMÁS & KÉPFELISMERÉS
+        // ===================================================================
+        function openPlusMenu() {
+            document.getElementById('plus-menu-backdrop').classList.remove('hidden');
+            document.getElementById('plus-menu').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePlusMenu() {
+            document.getElementById('plus-menu-backdrop').classList.add('hidden');
+            document.getElementById('plus-menu').classList.add('hidden');
+        }
+
+        function triggerImageSource(source) {
+            closePlusMenu();
+            const inputId = source === 'camera' ? 'camera-file-input' : 'gallery-file-input';
+            const input = document.getElementById(inputId);
+            input.value = '';
+            input.click();
+        }
+
+        (function setupPlusButtonGestures() {
+            const btn = document.getElementById('fab-plus-btn');
+            if (!btn) return;
+
+            let longPressTimer = null;
+            let longPressTriggered = false;
+
+            btn.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                openPlusMenu();
+            });
+
+            btn.addEventListener('pointerdown', (e) => {
+                if (e.button === 2) return;
+                longPressTriggered = false;
+                clearTimeout(longPressTimer);
+                longPressTimer = setTimeout(() => {
+                    longPressTriggered = true;
+                    openPlusMenu();
+                }, 480);
+            });
+
+            const clearTimer = () => clearTimeout(longPressTimer);
+            btn.addEventListener('pointerup', clearTimer);
+            btn.addEventListener('pointercancel', clearTimer);
+            btn.addEventListener('pointerleave', clearTimer);
+
+            btn.addEventListener('click', (e) => {
+                if (longPressTriggered) {
+                    e.preventDefault();
+                    longPressTriggered = false;
+                    return;
+                }
+                openAddModal('reggeli');
+            });
+        })();
+
+        function fileToDataUrl(file, maxSize = 1024) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(img.width * scale));
+                        canvas.height = Math.max(1, Math.round(img.height * scale));
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                        // Átlagszín kinyerése heurisztikus tartalékhoz
+                        const sample = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                        let r = 0, g = 0, b = 0, count = 0;
+                        for (let i = 0; i < sample.length; i += 16) {
+                            r += sample[i]; g += sample[i + 1]; b += sample[i + 2]; count++;
+                        }
+                        const avgRgb = count ? { r: r / count, g: g / count, b: b / count } : { r: 128, g: 128, b: 128 };
+                        resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.82), avgRgb });
+                    };
+                    img.onerror = reject;
+                    img.src = reader.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function recognizeFoodFromImage(file, dataUrl, avgRgb) {
+            const visionKey = (localStorage.getItem(VISION_KEY) || '').trim();
+            if (visionKey) {
+                const res = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${visionKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-4o-mini',
+                        response_format: { type: 'json_object' },
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'Ismerd fel a képen látható ételt vagy italt. Válaszolj kizárólag JSON-nel: {"name":"...","qty":1,"unit":"adag|db|g|ml|csésze|tányér","calories":0,"protein":0,"category":"reggeli|ebed|vacsora|nasi"}'
+                            },
+                            {
+                                role: 'user',
+                                content: [
+                                    { type: 'text', text: 'Mi van a képen, becsült mennyiség, kalória és fehérje?' },
+                                    { type: 'image_url', image_url: { url: dataUrl } }
+                                ]
+                            }
+                        ]
+                    })
+                });
+                if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
+                const json = await res.json();
+                const content = json.choices?.[0]?.message?.content || '{}';
+                const parsed = JSON.parse(content);
+                return {
+                    source: 'ai',
+                    name: String(parsed.name || 'Felismert étel').trim(),
+                    qty: Number(parsed.qty) > 0 ? Number(parsed.qty) : 1,
+                    unit: parsed.unit || 'adag',
+                    calories: Math.max(0, Math.round(Number(parsed.calories) || 0)),
+                    protein: Math.max(0, round1(Number(parsed.protein) || 0)),
+                    category: ['reggeli', 'ebed', 'vacsora', 'nasi'].includes(parsed.category) ? parsed.category : 'ebed'
+                };
+            }
+
+            // Fájlnév-alapú vagy színspektrum-alapú becslés AI kulcs nélkül
+            const cleanName = (file.name || '')
+                .replace(/\.[^.]+$/, '')
+                .replace(/[-_]+/g, ' ')
+                .replace(/\b(img|dsc|pxl|photo|screenshot|wa\d*)\b/gi, '')
+                .trim();
+
+            if (cleanName.length >= 2) {
+                const match = LOCAL_FOOD_FALLBACK.find(f => f.name.toLowerCase().includes(cleanName.toLowerCase()));
+                if (match) {
+                    return {
+                        source: 'local',
+                        name: match.name,
+                        qty: 100,
+                        unit: match.unit,
+                        calories: match.calories,
+                        protein: match.protein,
+                        category: 'ebed'
+                    };
+                }
+                return {
+                    source: 'filename',
+                    name: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
+                    qty: 1,
+                    unit: 'adag',
+                    calories: 250,
+                    protein: 15,
+                    category: 'ebed'
+                };
+            }
+
+            const { r, g, b } = avgRgb;
+            if (b > r + 25 && b > g + 15) {
+                return { source: 'heuristic', name: 'Ital', qty: 250, unit: 'ml', calories: 105, protein: 0, category: 'nasi' };
+            }
+            if (g > r + 15 && g > b + 10) {
+                return { source: 'heuristic', name: 'Zöldséges étel / Saláta', qty: 1, unit: 'tányér', calories: 180, protein: 8, category: 'ebed' };
+            }
+            return { source: 'heuristic', name: 'Vegyes étel', qty: 1, unit: 'adag', calories: 350, protein: 22, category: 'ebed' };
+        }
+
+        async function handleImageSelected(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            openAddModal('ebed');
+            const banner = document.getElementById('image-recognition-banner');
+            const preview = document.getElementById('recognized-image-preview');
+            const titleEl = document.getElementById('recognized-image-title');
+            const descEl = document.getElementById('recognized-image-desc');
+
+            if (currentPreviewObjectUrl) URL.revokeObjectURL(currentPreviewObjectUrl);
+            currentPreviewObjectUrl = URL.createObjectURL(file);
+            preview.src = currentPreviewObjectUrl;
+            titleEl.textContent = 'Kép feldolgozása...';
+            descEl.textContent = 'Étel / ital felismerése és mezők kitöltése';
+            banner.classList.remove('hidden');
+
+            try {
+                const { dataUrl, avgRgb } = await fileToDataUrl(file);
+                const result = await recognizeFoodFromImage(file, dataUrl, avgRgb);
+
+                setFieldsProgrammatically('food', {
+                    name: result.name,
+                    qty: result.qty,
+                    unit: result.unit,
+                    calories: result.calories,
+                    protein: result.protein
+                });
+                document.getElementById('food-category').value = result.category;
+                setBaseData('food', result.qty, result.unit, result.calories, result.protein);
+
+                titleEl.textContent = `Felismerve: ${result.name}`;
+                descEl.textContent = result.source === 'ai'
+                    ? 'AI Vision alapján kitöltve (ellenőrizhető)'
+                    : 'Becsült értékek kitöltve (Beállításoknál AI kulcs is megadható)';
+                showToast(`${result.name} felismerve a képről!`);
+            } catch (err) {
+                console.error(err);
+                titleEl.textContent = 'Nem sikerült az automatikus felismerés';
+                descEl.textContent = 'Töltsd ki a mezőket kézzel.';
+                showToast('Képfelismerési hiba, töltsd ki kézzel.', 'error');
+            }
         }
 
         function changeDate(delta) {
@@ -866,7 +1123,6 @@
             const protMissing = Math.max(0, pGoal - totals.protein);
             const protPctRaw = Math.round((totals.protein / pGoal) * 100);
 
-            // Külső kör: Fehérje (r = 56, mindig kék)
             const protCircumference = 2 * Math.PI * 56;
             const protOffset = protCircumference - (Math.min(1, totals.protein / pGoal) * protCircumference);
             const protColor = '#007AFF';
@@ -883,7 +1139,6 @@
             protPctEl.style.color = protColor;
             document.getElementById('prot-remaining').textContent = `${Math.round(protMissing)} g`;
 
-            // Belső kör: Kalória (r = 40, mindig zöld)
             const goalCal = Math.max(1, Number(state.goals.calories) || 2000);
             const calMissing = Math.max(0, goalCal - totals.calories);
             const calPctRaw = Math.round((totals.calories / goalCal) * 100);
@@ -904,14 +1159,11 @@
             calPctEl.style.color = calColor;
             document.getElementById('cal-remaining').textContent = `${Math.round(calMissing)} kcal`;
 
-            // Kör közepe: fix színek, egészre kerekített bejegyzett értékek
             const centerProtEl = document.getElementById('ring-center-prot');
             const centerCalEl = document.getElementById('ring-center-cal');
-
             centerProtEl.textContent = `${Math.round(totals.protein)} g`;
             centerProtEl.className = 'text-lg font-extrabold tracking-tight leading-none text-ios-blue';
             centerProtEl.style.color = protColor;
-
             centerCalEl.textContent = `${Math.round(totals.calories)} kcal`;
             centerCalEl.className = 'text-sm font-bold leading-tight mt-1 text-ios-green';
             centerCalEl.style.color = calColor;
@@ -972,12 +1224,8 @@
             lucide.createIcons();
         }
 
-        function round1(val) {
-            return Math.round((Number(val) || 0) * 10) / 10;
-        }
-        function round2(val) {
-            return Math.round((Number(val) || 0) * 100) / 100;
-        }
+        function round1(val) { return Math.round((Number(val) || 0) * 10) / 10; }
+        function round2(val) { return Math.round((Number(val) || 0) * 100) / 100; }
 
         function deleteFood(id) {
             const log = getDayLog(currentDateStr);
@@ -997,11 +1245,7 @@
             const factor = UNIT_TO_GRAMS[unit] || 1;
             const c = Number(calories);
             const p = Number(protein);
-            if (q > 0 && (c > 0 || p > 0)) {
-                ctx.baseData = { grams: q * factor, calories: c, protein: p };
-            } else {
-                ctx.baseData = null;
-            }
+            ctx.baseData = (q > 0 && (c > 0 || p > 0)) ? { grams: q * factor, calories: c, protein: p } : null;
         }
 
         function setFieldsProgrammatically(ctxKey, { name, qty, unit, calories, protein }) {
@@ -1033,7 +1277,6 @@
             if (!ctx.isProgrammaticUpdate && (changedField === 'qty' || changedField === 'protein' || changedField === 'calories')) {
                 ctx.manualEdits[changedField] = true;
             }
-
             if (!document.getElementById(ctx.ids.autoScale).checked) return;
 
             const qtyEl = document.getElementById(ctx.ids.qty);
@@ -1048,9 +1291,7 @@
             const prot = parseFloat(protEl.value);
 
             if (!ctx.baseData) {
-                if (qty > 0 && (cal > 0 || prot > 0)) {
-                    setBaseData(ctxKey, qty, unit, cal || 0, prot || 0);
-                }
+                if (qty > 0 && (cal > 0 || prot > 0)) setBaseData(ctxKey, qty, unit, cal || 0, prot || 0);
                 return;
             }
 
@@ -1058,23 +1299,20 @@
             try {
                 if (changedField === 'qty' || changedField === 'unit') {
                     if (!isNaN(qty) && qty >= 0 && ctx.baseData.grams > 0) {
-                        const currentGrams = qty * unitFactor;
-                        const ratio = currentGrams / ctx.baseData.grams;
+                        const ratio = (qty * unitFactor) / ctx.baseData.grams;
                         if (!ctx.manualEdits.calories) calEl.value = Math.round(ctx.baseData.calories * ratio);
                         if (!ctx.manualEdits.protein) protEl.value = round1(ctx.baseData.protein * ratio);
                     }
                 } else if (changedField === 'protein') {
                     if (!isNaN(prot) && prot >= 0 && ctx.baseData.protein > 0) {
                         const ratio = prot / ctx.baseData.protein;
-                        const newGrams = ctx.baseData.grams * ratio;
-                        if (!ctx.manualEdits.qty) qtyEl.value = round2(newGrams / unitFactor);
+                        if (!ctx.manualEdits.qty) qtyEl.value = round2((ctx.baseData.grams * ratio) / unitFactor);
                         if (!ctx.manualEdits.calories) calEl.value = Math.round(ctx.baseData.calories * ratio);
                     }
                 } else if (changedField === 'calories') {
                     if (!isNaN(cal) && cal >= 0 && ctx.baseData.calories > 0) {
                         const ratio = cal / ctx.baseData.calories;
-                        const newGrams = ctx.baseData.grams * ratio;
-                        if (!ctx.manualEdits.qty) qtyEl.value = round2(newGrams / unitFactor);
+                        if (!ctx.manualEdits.qty) qtyEl.value = round2((ctx.baseData.grams * ratio) / unitFactor);
                         if (!ctx.manualEdits.protein) protEl.value = round1(ctx.baseData.protein * ratio);
                     }
                 }
@@ -1086,7 +1324,6 @@
         function handleNameInput(ctxKey) {
             const ctx = formCtx[ctxKey];
             clearTimeout(ctx.searchTimer);
-
             const statusEl = document.getElementById(ctx.ids.status);
             const query = document.getElementById(ctx.ids.name).value.trim();
 
@@ -1098,27 +1335,15 @@
                     protein: ctx.manualEdits.protein ? undefined : 0,
                     calories: ctx.manualEdits.calories ? undefined : 0
                 });
-                if (!ctx.manualEdits.qty && !ctx.manualEdits.protein && !ctx.manualEdits.calories) {
-                    ctx.manualEdits = { qty: false, protein: false, calories: false };
-                }
                 return;
             }
-
-            if (query.length < 3) {
-                clearSearchUI(ctxKey);
+            if (query.length < 3) { clearSearchUI(ctxKey); return; }
+            if (ctxKey === 'food' && !editingFoodId && state.customFoods.some(t => t.name.toLowerCase() === query.toLowerCase())) {
+                statusEl.classList.remove('hidden');
+                statusEl.textContent = 'Sablonból felismerve.';
+                document.getElementById(ctx.ids.suggestions).classList.add('hidden');
                 return;
             }
-
-            if (ctxKey === 'food' && !editingFoodId) {
-                const inTemplates = state.customFoods.some(t => t.name.toLowerCase() === query.toLowerCase());
-                if (inTemplates) {
-                    statusEl.classList.remove('hidden');
-                    statusEl.textContent = 'Sablonból felismerve (nem indítok online keresést).';
-                    document.getElementById(ctx.ids.suggestions).classList.add('hidden');
-                    return;
-                }
-            }
-
             ctx.searchTimer = setTimeout(() => searchFoodOnline(ctxKey, query), 500);
         }
 
@@ -1126,10 +1351,7 @@
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             try {
-                const res = await fetch(url, {
-                    signal: controller.signal,
-                    headers: { 'Accept': 'application/json' }
-                });
+                const res = await fetch(url, { signal: controller.signal, headers: { 'Accept': 'application/json' } });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return await res.json();
             } finally {
@@ -1170,49 +1392,29 @@
                             unit: isLiquid ? 'ml' : 'g'
                         };
                     }).filter(item => item.name && item.calories > 0);
-
                     if (valid.length > 0) break;
-                } catch (_) {
-                    // Következő végpont próbálása
-                }
-            }
-
-            const currentVal = document.getElementById(ctx.ids.name).value.trim().toLowerCase();
-            if (currentVal !== query.toLowerCase()) {
-                statusEl.textContent = 'Új név észlelve, frissítés...';
-                return;
+                } catch (_) {}
             }
 
             if (valid.length === 0) {
                 const qLower = query.toLowerCase();
-                const localMatches = LOCAL_FOOD_FALLBACK.filter(
-                    f => f.name.toLowerCase().includes(qLower) || qLower.includes(f.name.toLowerCase().split(' ')[0])
-                );
+                const localMatches = LOCAL_FOOD_FALLBACK.filter(f => f.name.toLowerCase().includes(qLower));
                 if (localMatches.length > 0) {
                     ctx.searchResultsCache = localMatches.map(m => ({ ...m, brand: 'alap' }));
                     applyOnlineFood(ctxKey, ctx.searchResultsCache[0], false);
-                    statusEl.textContent = `Külső API nem elérhető — helyi találat kitöltve (100 ${ctx.searchResultsCache[0].unit}):`;
+                    statusEl.textContent = `Helyi találat (100 ${ctx.searchResultsCache[0].unit}):`;
                     renderOnlineSuggestions(ctxKey, ctx.searchResultsCache);
                     return;
                 }
-                statusEl.textContent = 'Nem jött találat (sem online, sem a helyi listából). Töltsd ki kézzel.';
+                statusEl.textContent = 'Nem jött találat. Töltsd ki kézzel.';
                 return;
             }
 
             ctx.searchResultsCache = valid.slice(0, 5);
-            const qLower = query.toLowerCase();
-            const exact = ctx.searchResultsCache.find(r => r.name.toLowerCase() === qLower);
-
-            if (exact) {
-                applyOnlineFood(ctxKey, exact, false);
-                statusEl.textContent = `Automatikusan kitöltve (100 ${exact.unit}): ${exact.name}`;
-                renderOnlineSuggestions(ctxKey, ctx.searchResultsCache.slice(1));
-            } else {
-                const best = ctx.searchResultsCache[0];
-                applyOnlineFood(ctxKey, best, false);
-                statusEl.textContent = `Legközelebbi találat kitöltve (100 ${best.unit}):`;
-                renderOnlineSuggestions(ctxKey, ctx.searchResultsCache);
-            }
+            const best = ctx.searchResultsCache.find(r => r.name.toLowerCase() === query.toLowerCase()) || ctx.searchResultsCache[0];
+            applyOnlineFood(ctxKey, best, false);
+            statusEl.textContent = `Kitöltve (100 ${best.unit}): ${best.name}`;
+            renderOnlineSuggestions(ctxKey, ctx.searchResultsCache);
         }
 
         function applyOnlineFood(ctxKey, item, overwriteName = true) {
@@ -1229,37 +1431,24 @@
         }
 
         function selectOnlineSuggestion(ctxKey, idx) {
-            const ctx = formCtx[ctxKey];
-            const item = ctx.searchResultsCache[idx];
+            const item = formCtx[ctxKey].searchResultsCache[idx];
             if (!item) return;
             applyOnlineFood(ctxKey, item, true);
-            document.getElementById(ctx.ids.status).textContent = `Kiválasztva (100 ${item.unit}): ${item.name}`;
-            document.getElementById(ctx.ids.suggestions).classList.add('hidden');
+            document.getElementById(formCtx[ctxKey].ids.suggestions).classList.add('hidden');
         }
 
         function renderOnlineSuggestions(ctxKey, list) {
             const ctx = formCtx[ctxKey];
             const sugEl = document.getElementById(ctx.ids.suggestions);
-            if (!list || list.length === 0) {
-                sugEl.classList.add('hidden');
-                sugEl.innerHTML = '';
-                return;
-            }
+            if (!list?.length) { sugEl.classList.add('hidden'); return; }
             sugEl.classList.remove('hidden');
-            sugEl.innerHTML = `
-                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hasonló találatok (koppints a cseréhez)</p>
-                <div class="flex flex-col gap-1.5">
-                    ${list.map((item) => {
-                        const realIdx = ctx.searchResultsCache.indexOf(item);
-                        return `
-                            <button type="button" onclick="selectOnlineSuggestion('${ctxKey}', ${realIdx})" class="w-full text-left px-3 py-2 rounded-xl bg-slate-100 dark:bg-ios-darkSub hover:bg-ios-blue/10 active:scale-[0.99] transition flex items-center justify-between gap-2">
-                                <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.name)}${item.brand ? ` <span class="text-slate-400 font-normal">(${escapeHtml(item.brand)})</span>` : ''}</span>
-                                <span class="text-[11px] font-bold text-ios-blue whitespace-nowrap">${item.protein} g • ${item.calories} kcal</span>
-                            </button>
-                        `;
-                    }).join('')}
-                </div>
-            `;
+            sugEl.innerHTML = `<div class="flex flex-col gap-1.5">${list.map((item) => {
+                const realIdx = ctx.searchResultsCache.indexOf(item);
+                return `<button type="button" onclick="selectOnlineSuggestion('${ctxKey}', ${realIdx})" class="w-full text-left px-3 py-2 rounded-xl bg-slate-100 dark:bg-ios-darkSub hover:bg-ios-blue/10 transition flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold truncate">${escapeHtml(item.name)}</span>
+                    <span class="text-[11px] font-bold text-ios-blue whitespace-nowrap">${item.protein} g • ${item.calories} kcal</span>
+                </button>`;
+            }).join('')}</div>`;
         }
 
         function openAddModal(category = 'reggeli') {
@@ -1267,6 +1456,7 @@
             formCtx.food.baseData = null;
             formCtx.food.manualEdits = { qty: false, protein: false, calories: false };
             clearSearchUI('food');
+            document.getElementById('image-recognition-banner').classList.add('hidden');
             document.getElementById('food-modal-title').textContent = 'Étel hozzáadása';
             document.getElementById('food-submit-btn').textContent = 'Hozzáadás a naplóhoz';
             document.getElementById('quick-templates-wrap').classList.remove('hidden');
@@ -1289,6 +1479,7 @@
             editingFoodId = id;
             formCtx.food.manualEdits = { qty: false, protein: false, calories: false };
             clearSearchUI('food');
+            document.getElementById('image-recognition-banner').classList.add('hidden');
             document.getElementById('food-modal-title').textContent = 'Étel szerkesztése';
             document.getElementById('food-submit-btn').textContent = 'Módosítások mentése';
             document.getElementById('quick-templates-wrap').classList.add('hidden');
@@ -1297,17 +1488,9 @@
 
             const qty = item.qty || 1;
             const unit = item.unit || 'adag';
-
-            setFieldsProgrammatically('food', {
-                name: item.name,
-                qty,
-                unit,
-                calories: item.calories,
-                protein: item.protein
-            });
+            setFieldsProgrammatically('food', { name: item.name, qty, unit, calories: item.calories, protein: item.protein });
             document.getElementById('food-category').value = item.category || 'reggeli';
             document.getElementById('auto-scale-checkbox').checked = true;
-
             setBaseData('food', qty, unit, item.calories, item.protein);
             document.getElementById('add-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -1318,8 +1501,6 @@
             clearSearchUI('food');
             document.getElementById('add-modal').classList.add('hidden');
             editingFoodId = null;
-            formCtx.food.baseData = null;
-            formCtx.food.manualEdits = { qty: false, protein: false, calories: false };
         }
 
         function deleteEditingFood() {
@@ -1332,7 +1513,7 @@
         function renderQuickTemplates() {
             const container = document.getElementById('quick-templates');
             if (!state.customFoods.length) {
-                container.innerHTML = `<p class="text-xs text-slate-400">Nincs sablon. A Sablonok fülön vehetsz fel újat.</p>`;
+                container.innerHTML = `<p class="text-xs text-slate-400">Nincs sablon.</p>`;
                 return;
             }
             container.innerHTML = state.customFoods.map((tpl, idx) => `
@@ -1347,32 +1528,21 @@
             const tpl = state.customFoods[idx];
             if (!tpl) return;
             clearSearchUI('food');
-            formCtx.food.manualEdits = { qty: false, protein: false, calories: false };
             const qty = tpl.qty || 1;
             const unit = tpl.unit || 'adag';
-            setFieldsProgrammatically('food', {
-                name: tpl.name,
-                qty,
-                unit,
-                calories: tpl.calories,
-                protein: tpl.protein || 0
-            });
+            setFieldsProgrammatically('food', { name: tpl.name, qty, unit, calories: tpl.calories, protein: tpl.protein || 0 });
             if (tpl.category) document.getElementById('food-category').value = tpl.category;
             setBaseData('food', qty, unit, tpl.calories, tpl.protein || 0);
         }
 
         function handleSaveFood(e) {
             e.preventDefault();
-            const calRaw = document.getElementById('food-cal').value.trim();
-            const protRaw = document.getElementById('food-protein').value.trim();
-            const calVal = calRaw === '' ? 0 : Number(calRaw);
-            const protVal = protRaw === '' ? 0 : Number(protRaw);
-
-            if ((isNaN(calVal) || calVal <= 0) && (isNaN(protVal) || protVal <= 0)) {
+            const calVal = Number(document.getElementById('food-cal').value.trim() || 0);
+            const protVal = Number(document.getElementById('food-protein').value.trim() || 0);
+            if (calVal <= 0 && protVal <= 0) {
                 showToast('Adj meg legalább kalóriát vagy fehérjét!', 'error');
                 return;
             }
-
             const qty = parseFloat(document.getElementById('food-qty').value) || 1;
             const unit = document.getElementById('food-unit').value;
             const foodData = {
@@ -1384,31 +1554,18 @@
                 calories: Math.round(Math.max(0, calVal)),
                 protein: round1(Math.max(0, protVal))
             };
-
             const log = getDayLog(currentDateStr);
             if (editingFoodId) {
                 const idx = log.meals.findIndex(m => m.id === editingFoodId);
-                if (idx !== -1) {
-                    log.meals[idx] = { ...log.meals[idx], ...foodData };
-                }
+                if (idx !== -1) log.meals[idx] = { ...log.meals[idx], ...foodData };
                 showToast(`${foodData.name} módosítva!`);
             } else {
-                log.meals.push({
-                    id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                    ...foodData
-                });
-                if (document.getElementById('save-custom-checkbox').checked) {
-                    const exists = state.customFoods.some(t => t.name.toLowerCase() === foodData.name.toLowerCase());
-                    if (!exists) {
-                        state.customFoods.unshift({
-                            name: foodData.name, qty: foodData.qty, unit: foodData.unit,
-                            calories: foodData.calories, protein: foodData.protein, category: foodData.category
-                        });
-                    }
+                log.meals.push({ id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...foodData });
+                if (document.getElementById('save-custom-checkbox').checked && !state.customFoods.some(t => t.name.toLowerCase() === foodData.name.toLowerCase())) {
+                    state.customFoods.unshift({ name: foodData.name, qty: foodData.qty, unit: foodData.unit, calories: foodData.calories, protein: foodData.protein, category: foodData.category });
                 }
                 showToast(`${foodData.name} hozzáadva!`);
             }
-
             saveState();
             closeAddModal();
             renderDiary();
@@ -1418,7 +1575,7 @@
         function renderTemplatesTab() {
             const list = document.getElementById('templates-list');
             if (!state.customFoods.length) {
-                list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Még nincs gyors sablonod. Kattints az „Új sablon” gombra!</p>`;
+                list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Még nincs gyors sablonod.</p>`;
                 return;
             }
             list.innerHTML = state.customFoods.map((tpl, idx) => `
@@ -1440,55 +1597,32 @@
 
         function openTemplateModal(idx = null) {
             editingTemplateIdx = idx;
-            formCtx.tpl.baseData = null;
-            formCtx.tpl.manualEdits = { qty: false, protein: false, calories: false };
             clearSearchUI('tpl');
-            const title = document.getElementById('tpl-modal-title');
+            document.getElementById('tpl-modal-title').textContent = idx === null ? 'Új gyors sablon' : 'Sablon szerkesztése';
             if (idx === null) {
-                title.textContent = 'Új gyors sablon';
                 document.getElementById('template-form').reset();
                 setFieldsProgrammatically('tpl', { qty: 1, unit: 'adag', protein: 0, calories: '' });
             } else {
                 const tpl = state.customFoods[idx];
-                title.textContent = 'Sablon szerkesztése';
-                const qty = tpl.qty || 1;
-                const unit = tpl.unit || 'adag';
-                setFieldsProgrammatically('tpl', {
-                    name: tpl.name,
-                    qty,
-                    unit,
-                    protein: tpl.protein || 0,
-                    calories: tpl.calories || 0
-                });
+                setFieldsProgrammatically('tpl', { name: tpl.name, qty: tpl.qty || 1, unit: tpl.unit || 'adag', protein: tpl.protein || 0, calories: tpl.calories || 0 });
                 document.getElementById('tpl-category').value = tpl.category || 'reggeli';
-                setBaseData('tpl', qty, unit, tpl.calories || 0, tpl.protein || 0);
+                setBaseData('tpl', tpl.qty || 1, tpl.unit || 'adag', tpl.calories || 0, tpl.protein || 0);
             }
-            document.getElementById('tpl-auto-scale-checkbox').checked = true;
             document.getElementById('template-modal').classList.remove('hidden');
             lucide.createIcons();
         }
 
         function closeTemplateModal() {
-            clearTimeout(formCtx.tpl.searchTimer);
             clearSearchUI('tpl');
             document.getElementById('template-modal').classList.add('hidden');
             editingTemplateIdx = null;
-            formCtx.tpl.baseData = null;
-            formCtx.tpl.manualEdits = { qty: false, protein: false, calories: false };
         }
 
         function handleSaveTemplate(e) {
             e.preventDefault();
-            const calRaw = document.getElementById('tpl-cal').value.trim();
-            const protRaw = document.getElementById('tpl-protein').value.trim();
-            const calVal = calRaw === '' ? 0 : Number(calRaw);
-            const protVal = protRaw === '' ? 0 : Number(protRaw);
-
-            if ((isNaN(calVal) || calVal <= 0) && (isNaN(protVal) || protVal <= 0)) {
-                showToast('Adj meg legalább kalóriát vagy fehérjét!', 'error');
-                return;
-            }
-
+            const calVal = Number(document.getElementById('tpl-cal').value.trim() || 0);
+            const protVal = Number(document.getElementById('tpl-protein').value.trim() || 0);
+            if (calVal <= 0 && protVal <= 0) { showToast('Adj meg legalább kalóriát vagy fehérjét!', 'error'); return; }
             const tpl = {
                 name: document.getElementById('tpl-name').value.trim(),
                 qty: parseFloat(document.getElementById('tpl-qty').value) || 1,
@@ -1497,18 +1631,13 @@
                 protein: round1(Math.max(0, protVal)),
                 calories: Math.round(Math.max(0, calVal))
             };
-
-            if (editingTemplateIdx === null) {
-                state.customFoods.unshift(tpl);
-                showToast('Új sablon létrehozva!');
-            } else {
-                state.customFoods[editingTemplateIdx] = tpl;
-                showToast('Sablon frissítve!');
-            }
+            if (editingTemplateIdx === null) state.customFoods.unshift(tpl);
+            else state.customFoods[editingTemplateIdx] = tpl;
             saveState();
             closeTemplateModal();
             renderTemplatesTab();
             syncWithGitHub('push', true);
+            showToast('Sablon mentve!');
         }
 
         function deleteTemplate(idx) {
@@ -1527,77 +1656,55 @@
 
             const days = [];
             for (let i = 6; i >= 0; i--) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
+                const d = new Date(); d.setDate(d.getDate() - i);
                 const iso = formatISODate(d);
                 const log = state.logs[iso] || { meals: [], creatine: false };
-                const sum = log.meals.reduce((a, m) => ({
-                    cal: a.cal + (Number(m.calories) || 0),
-                    p: a.p + (Number(m.protein) || 0)
-                }), { cal: 0, p: 0 });
-                days.push({
-                    iso,
-                    label: d.toLocaleDateString('hu-HU', { weekday: 'short' }).replace('.', ''),
-                    ...sum,
-                    creatine: Boolean(log.creatine)
-                });
+                const sum = log.meals.reduce((a, m) => ({ cal: a.cal + (Number(m.calories) || 0), p: a.p + (Number(m.protein) || 0) }), { cal: 0, p: 0 });
+                days.push({ iso, label: d.toLocaleDateString('hu-HU', { weekday: 'short' }).replace('.', ''), ...sum, creatine: Boolean(log.creatine) });
             }
 
             const maxCal = Math.max(goalCal * 1.15, ...days.map(d => d.cal), 500);
-            const calLinePct = (goalCal / maxCal) * 100;
             document.getElementById('stats-cal-chart').innerHTML = `
-                <div class="absolute left-0 right-0 border-t-2 border-dashed border-ios-green/50 pointer-events-none z-10" style="bottom: calc(${calLinePct}% + 20px);"></div>
-                ${days.map(d => {
-                    const heightPct = Math.max(3, (d.cal / maxCal) * 100);
-                    const barColor = d.cal === 0 ? 'bg-slate-200 dark:bg-ios-darkSub' : 'bg-ios-green';
-                    return `
-                        <div class="flex-1 flex flex-col items-center h-full justify-end gap-1.5">
-                            <span class="text-[10px] font-bold text-slate-400">${d.cal > 0 ? Math.round(d.cal) : ''}</span>
-                            <div class="w-full max-w-[32px] rounded-t-xl rounded-b-md ${barColor} transition-all duration-500" style="height: ${heightPct}%;"></div>
-                            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">${d.label}</span>
-                        </div>
-                    `;
-                }).join('')}
+                <div class="absolute left-0 right-0 border-t-2 border-dashed border-ios-green/50 pointer-events-none z-10" style="bottom: calc(${(goalCal / maxCal) * 100}% + 20px);"></div>
+                ${days.map(d => `<div class="flex-1 flex flex-col items-center h-full justify-end gap-1.5">
+                    <span class="text-[10px] font-bold text-slate-400">${d.cal > 0 ? Math.round(d.cal) : ''}</span>
+                    <div class="w-full max-w-[32px] rounded-t-xl rounded-b-md ${d.cal === 0 ? 'bg-slate-200 dark:bg-ios-darkSub' : 'bg-ios-green'}" style="height: ${Math.max(3, (d.cal / maxCal) * 100)}%;"></div>
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">${d.label}</span>
+                </div>`).join('')}
             `;
 
             const maxProt = Math.max(goalProt * 1.15, ...days.map(d => d.p), 50);
-            const protLinePct = (goalProt / maxProt) * 100;
             document.getElementById('stats-prot-chart').innerHTML = `
-                <div class="absolute left-0 right-0 border-t-2 border-dashed border-ios-blue/50 pointer-events-none z-10" style="bottom: calc(${protLinePct}% + 20px);"></div>
-                ${days.map(d => {
-                    const heightPct = Math.max(3, (d.p / maxProt) * 100);
-                    const barColor = d.p === 0 ? 'bg-slate-200 dark:bg-ios-darkSub' : 'bg-ios-blue';
-                    return `
-                        <div class="flex-1 flex flex-col items-center h-full justify-end gap-1.5">
-                            <span class="text-[10px] font-bold text-slate-400">${d.p > 0 ? round1(d.p) : ''}</span>
-                            <div class="w-full max-w-[32px] rounded-t-xl rounded-b-md ${barColor} transition-all duration-500" style="height: ${heightPct}%;"></div>
-                            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">${d.label}</span>
-                        </div>
-                    `;
-                }).join('')}
+                <div class="absolute left-0 right-0 border-t-2 border-dashed border-ios-blue/50 pointer-events-none z-10" style="bottom: calc(${(goalProt / maxProt) * 100}% + 20px);"></div>
+                ${days.map(d => `<div class="flex-1 flex flex-col items-center h-full justify-end gap-1.5">
+                    <span class="text-[10px] font-bold text-slate-400">${d.p > 0 ? round1(d.p) : ''}</span>
+                    <div class="w-full max-w-[32px] rounded-t-xl rounded-b-md ${d.p === 0 ? 'bg-slate-200 dark:bg-ios-darkSub' : 'bg-ios-blue'}" style="height: ${Math.max(3, (d.p / maxProt) * 100)}%;"></div>
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">${d.label}</span>
+                </div>`).join('')}
             `;
 
             const activeDays = days.filter(d => d.cal > 0 || d.p > 0);
             const div = Math.max(1, activeDays.length);
             document.getElementById('stats-avg-cal').textContent = `${Math.round(activeDays.reduce((s, d) => s + d.cal, 0) / div)} kcal`;
             document.getElementById('stats-avg-protein').textContent = `${round1(activeDays.reduce((s, d) => s + d.p, 0) / div)} g`;
-
-            document.getElementById('stats-creatine-row').innerHTML = days.map(d => `
-                <div class="flex flex-col items-center gap-1.5">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${d.creatine ? 'bg-ios-purple text-white' : 'bg-slate-100 dark:bg-ios-darkSub text-slate-400'}">
-                        ${d.creatine ? '✓' : '–'}
-                    </div>
-                    <span class="text-[10px] font-semibold text-slate-400 uppercase">${d.label}</span>
-                </div>
-            `).join('');
+            document.getElementById('stats-creatine-row').innerHTML = days.map(d => `<div class="flex flex-col items-center gap-1.5">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${d.creatine ? 'bg-ios-purple text-white' : 'bg-slate-100 dark:bg-ios-darkSub text-slate-400'}">${d.creatine ? '✓' : '–'}</div>
+                <span class="text-[10px] font-semibold text-slate-400 uppercase">${d.label}</span>
+            </div>`).join('');
         }
 
         function renderSettings() {
             document.getElementById('goal-calories').value = state.goals.calories;
             document.getElementById('goal-protein').value = state.goals.protein;
-            document.getElementById('gh-last-sync').textContent = lastSync
-                ? `Utolsó szinkronizáció: ${lastSync}`
-                : 'Utolsó szinkronizáció: még nem történt';
+            document.getElementById('vision-api-key').value = localStorage.getItem(VISION_KEY) || '';
+            document.getElementById('gh-last-sync').textContent = lastSync ? `Utolsó szinkronizáció: ${lastSync}` : 'Utolsó szinkronizáció: még nem történt';
+        }
+
+        function saveVisionKey() {
+            const key = document.getElementById('vision-api-key').value.trim();
+            if (key) localStorage.setItem(VISION_KEY, key);
+            else localStorage.removeItem(VISION_KEY);
+            showToast('AI kulcs frissítve!');
         }
 
         function saveGoals() {
@@ -1616,12 +1723,7 @@
 
         async function syncWithGitHub(direction = 'push', silent = false) {
             const apiUrl = `https://api.github.com/repos/${REPO}/contents/${FILE_PATH}?ref=${encodeURIComponent(BRANCH)}&t=${Date.now()}`;
-            const headers = {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/vnd.github+json',
-                'Content-Type': 'application/json'
-            };
-
+            const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
             setSyncIndicator('syncing', direction === 'pull' ? 'Betöltés...' : 'Mentés...');
             try {
                 if (direction === 'pull') {
@@ -1637,9 +1739,7 @@
                             state = {
                                 goals: { calories: 2000, protein: 120, ...(decoded.goals || {}) },
                                 logs: decoded.logs || {},
-                                customFoods: Array.isArray(decoded.customFoods) && decoded.customFoods.length > 0
-                                    ? decoded.customFoods
-                                    : [...INITIAL_TEMPLATES]
+                                customFoods: Array.isArray(decoded.customFoods) && decoded.customFoods.length > 0 ? decoded.customFoods : [...INITIAL_TEMPLATES]
                             };
                         }
                     }
@@ -1653,18 +1753,9 @@
                         const getRes = await fetch(apiUrl, { headers });
                         if (getRes.ok) currentSha = (await getRes.json()).sha;
                     }
-                    const payload = {
-                        message: `Étel + mentés (${new Date().toLocaleString('hu-HU')})`,
-                        content: utf8ToBase64(JSON.stringify(state, null, 2)),
-                        branch: BRANCH
-                    };
+                    const payload = { message: `Étel + mentés (${new Date().toLocaleString('hu-HU')})`, content: utf8ToBase64(JSON.stringify(state, null, 2)), branch: BRANCH };
                     if (currentSha) payload.sha = currentSha;
-
-                    const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE_PATH}`, {
-                        method: 'PUT',
-                        headers,
-                        body: JSON.stringify(payload)
-                    });
+                    const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE_PATH}`, { method: 'PUT', headers, body: JSON.stringify(payload) });
                     if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
                     currentSha = (await putRes.json()).content.sha;
                     lastSync = new Date().toLocaleString('hu-HU');
@@ -1696,33 +1787,17 @@
             reader.onload = (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    state = {
-                        goals: { calories: 2000, protein: 120, ...(parsed.goals || {}) },
-                        logs: parsed.logs || {},
-                        customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : [...INITIAL_TEMPLATES]
-                    };
-                    saveState();
-                    renderDiary();
-                    syncWithGitHub('push', true);
+                    state = { goals: { calories: 2000, protein: 120, ...(parsed.goals || {}) }, logs: parsed.logs || {}, customFoods: Array.isArray(parsed.customFoods) ? parsed.customFoods : [...INITIAL_TEMPLATES] };
+                    saveState(); renderDiary(); syncWithGitHub('push', true);
                     showToast('Adatok sikeresen importálva!');
-                } catch (err) {
-                    showToast('Érvénytelen JSON fájl!', 'error');
-                }
+                } catch { showToast('Érvénytelen JSON fájl!', 'error'); }
             };
             reader.readAsText(file);
             event.target.value = '';
         }
 
-        function logout() {
-            localStorage.removeItem(TOKEN_KEY);
-            window.location.href = 'index.html';
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+        function logout() { localStorage.removeItem(TOKEN_KEY); window.location.href = 'index.html'; }
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
 
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
