@@ -60,6 +60,16 @@
           "category": "ebed",
           "calories": 116,
           "protein": 7.9
+        },
+        {
+          "id": "f_1798652295475_j8sp",
+          "name": "Nokedli",
+          "qty": 1,
+          "unit": "tányér",
+          "amount": "1 tányér",
+          "category": "ebed",
+          "calories": 585,
+          "protein": 16.5
         }
       ],
       "creatine": false
@@ -90,6 +100,14 @@
     }
   },
   "customFoods": [
+    {
+      "name": "Nokedli",
+      "qty": 1,
+      "unit": "tányér",
+      "calories": 585,
+      "protein": 16.5,
+      "category": "ebed"
+    },
     {
       "name": "Csirkecomb",
       "qty": 2,
