@@ -54,12 +54,12 @@
         {
           "id": "f_1798647712378_75ih",
           "name": "Csirke Mellfilé",
-          "qty": 1,
+          "qty": 2,
           "unit": "tányér",
-          "amount": "1 tányér",
+          "amount": "2 tányér",
           "category": "ebed",
-          "calories": 497,
-          "protein": 87.5
+          "calories": 994,
+          "protein": 175
         }
       ],
       "creatine": false
