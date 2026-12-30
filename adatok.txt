@@ -80,6 +80,16 @@
           "category": "ebed",
           "calories": 40,
           "protein": 0.9
+        },
+        {
+          "id": "f_1798652663708_03u7",
+          "name": "Chio Stickletti",
+          "qty": 200,
+          "unit": "g",
+          "amount": "200 g",
+          "category": "nasi",
+          "calories": 798,
+          "protein": 22
         }
       ],
       "creatine": false
