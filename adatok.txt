@@ -60,6 +60,10 @@
     "2026-12-29": {
       "meals": [],
       "creatine": true
+    },
+    "2026-12-28": {
+      "meals": [],
+      "creatine": true
     }
   },
   "customFoods": [
