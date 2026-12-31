@@ -94,12 +94,12 @@
         {
           "id": "f_1798669330512_wnp3",
           "name": "Pizza Sonkás",
-          "qty": 1,
+          "qty": 2,
           "unit": "tányér",
-          "amount": "1 tányér",
+          "amount": "2 tányér",
           "category": "vacsora",
-          "calories": 767,
-          "protein": 38.5
+          "calories": 1534,
+          "protein": 77
         },
         {
           "id": "f_1798712003394_7hlq",
