@@ -100,6 +100,16 @@
           "category": "vacsora",
           "calories": 767,
           "protein": 38.5
+        },
+        {
+          "id": "f_1798712003394_7hlq",
+          "name": "haribo",
+          "qty": 1,
+          "unit": "db",
+          "amount": "1 db",
+          "category": "nasi",
+          "calories": 204,
+          "protein": 1.2
         }
       ],
       "creatine": false
