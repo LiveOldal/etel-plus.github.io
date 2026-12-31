@@ -135,6 +135,16 @@
           "category": "ebed",
           "calories": 228,
           "protein": 13.3
+        },
+        {
+          "id": "f_1798740257896_qndz",
+          "name": "Nuggets",
+          "qty": 9,
+          "unit": "db",
+          "amount": "9 db",
+          "category": "reggeli",
+          "calories": 2792,
+          "protein": 55.6
         }
       ],
       "creatine": false
