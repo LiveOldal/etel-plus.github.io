@@ -125,7 +125,18 @@
       "creatine": false
     },
     "2026-12-31": {
-      "meals": [],
+      "meals": [
+        {
+          "id": "f_1798721515871_0w8d",
+          "name": "Burger King, Double Cheeseburger",
+          "qty": 2,
+          "unit": "db",
+          "amount": "2 db",
+          "category": "ebed",
+          "calories": 228,
+          "protein": 13.3
+        }
+      ],
       "creatine": false
     },
     "2026-12-29": {
