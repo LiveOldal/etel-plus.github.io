@@ -372,7 +372,7 @@
                     </button>
                 </div>
                 <p id="gh-last-sync" class="text-[11px] text-center text-slate-400">Utolsó szinkronizáció: még nem történt</p>
-                <p class="text-[10px] text-center text-slate-400">Másodlagos export: holnapi-ossze-foglalo.github.io • mentes.txt</p>
+                <p class="text-[10px] text-center text-slate-400">Másodlagos export: holnapi-ossze-foglalo.github.io • mentes.txt[cite: 6]</p>
             </section>
 
             <section class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-soft dark:shadow-soft-dark space-y-3">
@@ -391,7 +391,7 @@
                 <button onclick="logout()" class="w-full py-3 rounded-2xl bg-ios-red text-white text-xs font-bold active:scale-[0.98] transition">
                     Kijelentkezés (token törlése)
                 </button>
-                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v2.2 • Adatvédelem-fókuszú PWA</p>
+                <p class="text-[11px] text-slate-400 text-center pt-1">Étel + v2.3 • Adatvédelem-fókuszú PWA</p>
             </section>
         </main>
     </div>
@@ -609,9 +609,9 @@
         const FILE_PATH = 'adatok.txt';
         const BRANCH = 'main';
 
-        // Másodlagos export repó (nem befolyásolja az app működését)
-        const SUMMARY_REPO = 'LiveOldal/holnapi-ossze-foglalo.github.io';
-        const SUMMARY_FILE_PATH = 'mentes.txt';
+        // Másodlagos export repó (nem befolyásolja az app működését)[cite: 6]
+        const SUMMARY_REPO = 'LiveOldal/holnapi-ossze-foglalo.github.io';[cite: 6]
+        const SUMMARY_FILE_PATH = 'mentes.txt';[cite: 6]
 
         const TOKEN_KEY = 'etel_plus_token';
         const VISION_KEY = 'etel_plus_vision_key';
@@ -1185,45 +1185,118 @@
         function utf8ToBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
         function base64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64.replace(/\n/g, '')))); }
 
-        // Másodlagos export: mentes.txt a holnapi-ossze-foglalo.github.io repóba
-        function buildSummaryTxt() {
-            const pGoal = Number(state.goals.protein) || 120;
-            const cGoal = Number(state.goals.calories) || 2000;
-            const dates = Object.keys(state.logs || {}).sort();
-            const lines = [];
-            for (const date of dates) {
-                const log = state.logs[date] || { meals: [], creatine: false };
-                const totals = (log.meals || []).reduce((acc, m) => ({
-                    protein: acc.protein + (Number(m.protein) || 0),
-                    calories: acc.calories + (Number(m.calories) || 0)
-                }), { protein: 0, calories: 0 });
-                lines.push(`${date} - protein - ${round1(totals.protein)}/${pGoal}`);
-                lines.push(`${date} - kal - ${Math.round(totals.calories)}/${cGoal}`);
-                lines.push(`${date} - kreatin - ${log.creatine ? 'igaz' : 'hamis'}`);
-            }
-            return lines.join('\n') + (lines.length ? '\n' : '');
+        // Másodlagos export: mentes.txt a holnapi-ossze-foglalo.github.io repóba (3 soros blokkok/nap, helyben frissítve)[cite: 6]
+        function buildDaySummaryBlock(dateStr, log, pGoal, cGoal) {
+            const safeLog = log || { meals: [], creatine: false };
+            const totals = (safeLog.meals || []).reduce((acc, m) => ({
+                protein: acc.protein + (Number(m.protein) || 0),
+                calories: acc.calories + (Number(m.calories) || 0)
+            }), { protein: 0, calories: 0 });
+
+            return [
+                `${dateStr} - protein - ${round1(totals.protein)}/${pGoal}`,
+                `${dateStr} - kal - ${Math.round(totals.calories)}/${cGoal}`,
+                `${dateStr} - kreatin - ${safeLog.creatine ? 'igaz' : 'hamis'}`
+            ];
         }
 
-        async function syncSummaryToGitHub() {
-            try {
-                const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
-                const getUrl = `https://api.github.com/repos/${SUMMARY_REPO}/contents/${SUMMARY_FILE_PATH}?ref=${encodeURIComponent(BRANCH)}&t=${Date.now()}`;
-                const getRes = await fetch(getUrl, { headers });
-                if (getRes.ok) summarySha = (await getRes.json()).sha;
+        function parseSummaryBlocks(txt) {
+            const blocks = new Map();
+            const extraLines = [];
+            const lines = String(txt || '').replace(/\r\n/g, '\n').split('\n');
+            const dateLineRegex = /^(\d{4}-\d{2}-\d{2})\s*-\s*(protein|kal|kreatin)\s*-/;
 
+            for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line) continue;
+                const match = line.match(dateLineRegex);
+                if (match) {
+                    const dateStr = match[1];
+                    if (!blocks.has(dateStr)) blocks.set(dateStr, []);
+                    blocks.get(dateStr).push(line);
+                } else {
+                    extraLines.push(line);
+                }
+            }
+            return { blocks, extraLines };
+        }
+
+        function mergeSummaryTxt(existingTxt, targetDates = null) {
+            const pGoal = Number(state.goals.protein) || 120;
+            const cGoal = Number(state.goals.calories) || 2000;
+            const { blocks, extraLines } = parseSummaryBlocks(existingTxt);
+
+            const datesToUpdate = targetDates && targetDates.length
+                ? targetDates
+                : Object.keys(state.logs || {});
+
+            for (const dateStr of datesToUpdate) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
+                const log = state.logs[dateStr] || { meals: [], creatine: false };
+                blocks.set(dateStr, buildDaySummaryBlock(dateStr, log, pGoal, cGoal));
+            }
+
+            const sortedDates = Array.from(blocks.keys()).sort();
+            const mergedLines = [];
+
+            for (const dateStr of sortedDates) {
+                const existingBlock = blocks.get(dateStr) || [];
+                const fallbackBlock = buildDaySummaryBlock(
+                    dateStr,
+                    state.logs[dateStr] || { meals: [], creatine: false },
+                    pGoal,
+                    cGoal
+                );
+                const findMetric = (prefix, fallbackLine) =>
+                    existingBlock.find(l => l.startsWith(`${dateStr} - ${prefix} -`)) || fallbackLine;
+
+                mergedLines.push(findMetric('protein', fallbackBlock[0]));
+                mergedLines.push(findMetric('kal', fallbackBlock[1]));
+                mergedLines.push(findMetric('kreatin', fallbackBlock[2]));
+            }
+
+            return [...extraLines, ...mergedLines].join('\n') + (mergedLines.length || extraLines.length ? '\n' : '');
+        }
+
+        async function syncSummaryToGitHub(targetDates = null) {
+            try {
+                const headers = {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                };
+                const getUrl = `https://api.github.com/repos/${SUMMARY_REPO}/contents/${SUMMARY_FILE_PATH}?ref=${encodeURIComponent(BRANCH)}&t=${Date.now()}`;
+                let existingTxt = '';
+                let latestSha = null;
+
+                const getRes = await fetch(getUrl, { headers });
+                if (getRes.ok) {
+                    const fileData = await getRes.json();
+                    latestSha = fileData.sha || null;
+                    summarySha = latestSha;
+                    const raw = (fileData.content || '').replace(/\n/g, '').trim();
+                    if (raw) existingTxt = base64ToUtf8(raw);
+                }
+
+                const updatedTxt = mergeSummaryTxt(existingTxt, targetDates);
+                if (updatedTxt === existingTxt && latestSha) return;
+
+                const datesLabel = targetDates && targetDates.length ? targetDates.join(', ') : 'összes nap';
                 const payload = {
-                    message: `Összefoglaló mentés (${new Date().toLocaleString('hu-HU')})`,
-                    content: utf8ToBase64(buildSummaryTxt()),
+                    message: `Összefoglaló frissítése (${datesLabel})`,
+                    content: utf8ToBase64(updatedTxt),
                     branch: BRANCH
                 };
-                if (summarySha) payload.sha = summarySha;
+                if (latestSha) payload.sha = latestSha;
 
                 const putRes = await fetch(`https://api.github.com/repos/${SUMMARY_REPO}/contents/${SUMMARY_FILE_PATH}`, {
                     method: 'PUT',
                     headers,
                     body: JSON.stringify(payload)
                 });
-                if (putRes.ok) summarySha = (await putRes.json()).content?.sha || summarySha;
+                if (putRes.ok) {
+                    summarySha = (await putRes.json()).content?.sha || latestSha;
+                }
             } catch (err) {
                 console.warn('Másodlagos mentes.txt szinkron hiba (nem blokkoló):', err);
             }
@@ -1258,7 +1331,7 @@
                     currentSha = (await putRes.json()).content.sha;
                     lastSync = new Date().toLocaleString('hu-HU');
                     setSyncIndicator('ok', 'Mentve');
-                    syncSummaryToGitHub();
+                    syncSummaryToGitHub([currentDateStr]);
                     if (!silent) showToast('Sikeresen elmentve a GitHub repóba!');
                 }
             } catch (err) {
