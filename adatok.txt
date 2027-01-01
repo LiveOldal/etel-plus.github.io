@@ -145,6 +145,16 @@
           "category": "ebed",
           "calories": 370,
           "protein": 18.4
+        },
+        {
+          "id": "f_1798833170175_rjzb",
+          "name": "Burger king double cheeseburger",
+          "qty": 2,
+          "unit": "adag",
+          "amount": "2 adag",
+          "category": "ebed",
+          "calories": 1049,
+          "protein": 65.2
         }
       ],
       "creatine": true
