@@ -180,6 +180,16 @@
           "category": "ebed",
           "calories": 350,
           "protein": 18
+        },
+        {
+          "id": "f_1798831642858_ij7s",
+          "name": "Stickletti ropi",
+          "qty": 1,
+          "unit": "adag",
+          "amount": "1 adag",
+          "category": "nasi",
+          "calories": 120,
+          "protein": 3.3
         }
       ],
       "creatine": false
