@@ -155,6 +155,16 @@
           "category": "nasi",
           "calories": 120,
           "protein": 3.3
+        },
+        {
+          "id": "f_1798833381166_1kcm",
+          "name": "3 kolbász, krumplipüré, hurka",
+          "qty": 1,
+          "unit": "tányér",
+          "amount": "1 tányér",
+          "category": "vacsora",
+          "calories": 1050,
+          "protein": 45
         }
       ],
       "creatine": true
