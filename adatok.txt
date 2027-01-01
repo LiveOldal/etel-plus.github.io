@@ -197,6 +197,14 @@
   },
   "customFoods": [
     {
+      "name": "Stickletti ropi",
+      "qty": 1,
+      "unit": "adag",
+      "category": "nasi",
+      "protein": 10,
+      "calories": 10
+    },
+    {
       "name": "Tojás",
       "qty": 1,
       "unit": "db",
