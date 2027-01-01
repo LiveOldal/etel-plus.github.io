@@ -170,7 +170,18 @@
       "creatine": true
     },
     "2027-01-01": {
-      "meals": [],
+      "meals": [
+        {
+          "id": "f_1798830901571_6j6k",
+          "name": "Lencsefőzelék",
+          "qty": 1,
+          "unit": "tányér",
+          "amount": "1 tányér",
+          "category": "ebed",
+          "calories": 350,
+          "protein": 18
+        }
+      ],
       "creatine": false
     }
   },
