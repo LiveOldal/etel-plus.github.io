@@ -210,6 +210,16 @@
           "category": "nasi",
           "calories": 120,
           "protein": 3.3
+        },
+        {
+          "id": "f_1798833451233_uqv9",
+          "name": "Sajtos süti",
+          "qty": 6,
+          "unit": "db",
+          "amount": "6 db",
+          "category": "nasi",
+          "calories": 420,
+          "protein": 18
         }
       ],
       "creatine": false
