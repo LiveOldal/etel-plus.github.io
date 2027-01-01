@@ -147,7 +147,7 @@
           "protein": 55.6
         }
       ],
-      "creatine": false
+      "creatine": true
     },
     "2026-12-29": {
       "meals": [],
@@ -168,6 +168,10 @@
     "2026-12-24": {
       "meals": [],
       "creatine": true
+    },
+    "2027-01-01": {
+      "meals": [],
+      "creatine": false
     }
   },
   "customFoods": [
