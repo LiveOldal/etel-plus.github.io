@@ -190,6 +190,16 @@
           "category": "nasi",
           "calories": 120,
           "protein": 3.3
+        },
+        {
+          "id": "f_1798831748303_n7ix",
+          "name": "Husgomboc",
+          "qty": 1,
+          "unit": "adag",
+          "amount": "1 adag",
+          "category": "ebed",
+          "calories": 120,
+          "protein": 3.3
         }
       ],
       "creatine": false
