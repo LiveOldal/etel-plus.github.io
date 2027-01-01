@@ -127,16 +127,6 @@
     "2026-12-31": {
       "meals": [
         {
-          "id": "f_1798721515871_0w8d",
-          "name": "Burger King, Double Cheeseburger",
-          "qty": 2,
-          "unit": "db",
-          "amount": "2 db",
-          "category": "ebed",
-          "calories": 228,
-          "protein": 13.3
-        },
-        {
           "id": "f_1798833078876_yq3k",
           "name": "9 db burger king nuggets",
           "qty": 1,
