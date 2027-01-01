@@ -145,6 +145,16 @@
           "category": "reggeli",
           "calories": 2792,
           "protein": 55.6
+        },
+        {
+          "id": "f_1798833078876_yq3k",
+          "name": "9 db burger king nuggets",
+          "qty": 1,
+          "unit": "adag",
+          "amount": "1 adag",
+          "category": "reggeli",
+          "calories": 370,
+          "protein": 18.4
         }
       ],
       "creatine": true
