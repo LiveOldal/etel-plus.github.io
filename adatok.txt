@@ -197,30 +197,6 @@
   },
   "customFoods": [
     {
-      "name": "Tejfol",
-      "qty": 2,
-      "unit": "evőkanál",
-      "calories": 40,
-      "protein": 0.9,
-      "category": "ebed"
-    },
-    {
-      "name": "Nokedli",
-      "qty": 1,
-      "unit": "tányér",
-      "calories": 585,
-      "protein": 16.5,
-      "category": "ebed"
-    },
-    {
-      "name": "Csirkecomb",
-      "qty": 2,
-      "unit": "db",
-      "calories": 116,
-      "protein": 7.9,
-      "category": "ebed"
-    },
-    {
       "name": "Tojás",
       "qty": 1,
       "unit": "db",
