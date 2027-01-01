@@ -522,7 +522,7 @@
                     </div>
                 </div>
 
-                <!-- Internetes keresési állapot / javaslatok -->
+                <!-- Internetes keresési állapot / Beillesztés link / javaslatok -->
                 <div id="food-search-status" class="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400"></div>
                 <div id="food-suggestions" class="hidden space-y-1.5"></div>
 
@@ -661,6 +661,7 @@
         const VISION_KEY = 'etel_plus_vision_key';
         const MANUAL_SEARCH_KEY = 'etel_plus_manual_search';
         const PENDING_SHORTCUT_CTX_KEY = 'etel_plus_pending_shortcut_ctx';
+        const PENDING_SHORTCUT_MODE_KEY = 'etel_plus_pending_shortcut_mode';
         const STORAGE_DATA = 'etel_plus_data_v1';
 
         const token = localStorage.getItem(TOKEN_KEY);
@@ -704,6 +705,13 @@
             const name = (document.getElementById(ctx.ids.name)?.value || '').trim();
             const qty = parseFloat(document.getElementById(ctx.ids.qty)?.value);
             return name.length > 0 && !isNaN(qty) && qty > 0;
+        }
+
+        function renderPasteLinkStatus(ctxKey, message = 'FoodChck elindítva.') {
+            const ctx = formCtx[ctxKey];
+            const statusEl = document.getElementById(ctx.ids.status);
+            statusEl.classList.remove('hidden');
+            statusEl.innerHTML = `${escapeHtml(message)} <button type="button" onclick="pasteShortcutResult('${ctxKey}')" class="font-bold text-ios-blue underline underline-offset-2 hover:opacity-80 ml-1">Beillesztés</button>`;
         }
 
         function syncActionButtonState(ctxKey) {
@@ -753,17 +761,29 @@
             ].join(' ');
         }
 
-        function runFoodChckShortcut(ctxKey) {
-            if (!hasNameAndQty(ctxKey)) {
+        function buildImageFoodChckPrompt(fileName = '') {
+            return [
+                'Ismerd fel a képen látható ételt vagy italt, becsüld meg a mennyiségét, és add meg a tápértékét.',
+                fileName ? `Fájlnév: ${fileName}.` : '',
+                'Válaszolj rövid formában: nev: <étel>, mennyiseg: <szám>, egyseg: <g|ml|db|adag|tányér|csésze>, protein: <szám> g, kaloria: <szám> kcal.'
+            ].filter(Boolean).join(' ');
+        }
+
+        function runFoodChckShortcut(ctxKey, customPrompt = null, mode = 'nutrition') {
+            if (!customPrompt && !hasNameAndQty(ctxKey)) {
                 showToast('Előbb add meg a nevet és a mennyiséget!', 'error');
                 return;
             }
-            const prompt = buildFoodChckPrompt(ctxKey);
+            const prompt = customPrompt || buildFoodChckPrompt(ctxKey);
             localStorage.setItem(PENDING_SHORTCUT_CTX_KEY, ctxKey);
+            localStorage.setItem(PENDING_SHORTCUT_MODE_KEY, mode);
 
-            const statusEl = document.getElementById(formCtx[ctxKey].ids.status);
-            statusEl.classList.remove('hidden');
-            statusEl.textContent = 'FoodChck Shortcut megnyitása... Visszatéréskor kitöltjük az adatokat.';
+            renderPasteLinkStatus(
+                ctxKey,
+                mode === 'image'
+                    ? 'Kép elküldve a FoodChck AI-nak.'
+                    : 'FoodChck elindítva.'
+            );
 
             const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent('FoodChck')}&input=text&text=${encodeURIComponent(prompt)}`;
             window.location.href = shortcutUrl;
@@ -780,8 +800,14 @@
                     const obj = JSON.parse(jsonMatch[0]);
                     const protein = Number(obj.protein ?? obj.feherje ?? obj.fehérje);
                     const calories = Number(obj.calories ?? obj.kaloria ?? obj.kalória ?? obj.kcal);
-                    if (!isNaN(protein) || !isNaN(calories)) {
+                    const qty = Number(obj.qty ?? obj.mennyiseg ?? obj.mennyiség);
+                    const name = obj.name ?? obj.nev ?? obj.név;
+                    const unit = obj.unit ?? obj.egyseg ?? obj.egység;
+                    if (!isNaN(protein) || !isNaN(calories) || name) {
                         return {
+                            name: name ? String(name).trim() : null,
+                            qty: !isNaN(qty) && qty > 0 ? qty : null,
+                            unit: unit ? String(unit).trim().toLowerCase() : null,
                             protein: !isNaN(protein) ? round1(Math.max(0, protein)) : null,
                             calories: !isNaN(calories) ? Math.round(Math.max(0, calories)) : null
                         };
@@ -789,28 +815,55 @@
                 }
             } catch (_) {}
 
+            const nameMatch = text.match(/(?:n[eé]v|name|étel)\s*[:=-]\s*([^,\n]+)/i);
+            const qtyMatch = text.match(/(?:mennyis[eé]g|qty)\s*[:=-]\s*(\d+(?:[.,]\d+)?)/i);
+            const unitMatch = text.match(/(?:egys[eé]g|unit)\s*[:=-]\s*([a-zA-Záéíóöőúüű]+)/i);
             const protMatch = text.match(/(?:protein|feh[eé]rje)[^\d\-]*(\d+(?:[.,]\d+)?)/i);
             const calMatch = text.match(/(?:kal[oó]ria|kaloria|kcal)[^\d\-]*(\d+(?:[.,]\d+)?)/i);
 
+            const name = nameMatch ? nameMatch[1].trim() : null;
+            const qty = qtyMatch ? parseFloat(qtyMatch[1].replace(',', '.')) : null;
+            const unit = unitMatch ? unitMatch[1].trim().toLowerCase() : null;
             const protein = protMatch ? round1(parseFloat(protMatch[1].replace(',', '.'))) : null;
             const calories = calMatch ? Math.round(parseFloat(calMatch[1].replace(',', '.'))) : null;
 
-            if (protein === null && calories === null) return null;
-            return { protein, calories };
+            if (protein === null && calories === null && !name) return null;
+            return { name, qty, unit, protein, calories };
         }
 
-        function applyShortcutResultToCtx(ctxKey, rawText) {
+        function normalizeUnit(unit) {
+            if (!unit) return null;
+            const allowed = ['g', 'kg', 'ml', 'l', 'evőkanál', 'teáskanál', 'tányér', 'db', 'csésze', 'adag'];
+            if (allowed.includes(unit)) return unit;
+            if (unit === 'liter') return 'l';
+            return null;
+        }
+
+        function applyShortcutResultToCtx(ctxKey, rawText, showErrorIfInvalid = false) {
             const parsed = parseNutritionText(rawText);
-            if (!parsed) return false;
+            if (!parsed || (parsed.protein === null && parsed.calories === null && !parsed.name)) {
+                if (showErrorIfInvalid) {
+                    renderPasteLinkStatus(ctxKey, 'Nem találtam érvényes AI-eredményt a vágólapon.');
+                    showToast('A vágólapon nincs felismerhető tápérték.', 'error');
+                }
+                return false;
+            }
 
             const ctx = formCtx[ctxKey];
+            const currentName = (document.getElementById(ctx.ids.name)?.value || '').trim();
             const currentProt = parseFloat(document.getElementById(ctx.ids.protein)?.value);
             const currentCal = parseFloat(document.getElementById(ctx.ids.cal)?.value);
 
+            const nextName = (!currentName && parsed.name) ? parsed.name : undefined;
+            const nextQty = (parsed.qty && parsed.qty > 0) ? parsed.qty : undefined;
+            const normalizedUnit = normalizeUnit(parsed.unit);
             const nextProt = (!(currentProt > 0) && parsed.protein !== null) ? parsed.protein : undefined;
             const nextCal = (!(currentCal > 0) && parsed.calories !== null) ? parsed.calories : undefined;
 
             setFieldsProgrammatically(ctxKey, {
+                name: nextName,
+                qty: nextQty,
+                unit: normalizedUnit || undefined,
                 protein: nextProt,
                 calories: nextCal
             });
@@ -827,8 +880,25 @@
 
             syncActionButtonState(ctxKey);
             localStorage.removeItem(PENDING_SHORTCUT_CTX_KEY);
+            localStorage.removeItem(PENDING_SHORTCUT_MODE_KEY);
             showToast('Tápértékek kitöltve a FoodChck eredményéből!');
             return true;
+        }
+
+        async function pasteShortcutResult(ctxKey) {
+            if (!navigator.clipboard?.readText) {
+                showToast('A böngésző nem támogatja a vágólap olvasását.', 'error');
+                return;
+            }
+            try {
+                const clip = await navigator.clipboard.readText();
+                if (applyShortcutResultToCtx(ctxKey, clip, true)) {
+                    await navigator.clipboard.writeText('').catch(() => {});
+                }
+            } catch (_) {
+                renderPasteLinkStatus(ctxKey, 'Engedélyezd a vágólap olvasását:');
+                showToast('Nem sikerült beolvasni a vágólapot.', 'error');
+            }
         }
 
         function checkIncomingShortcutCallback() {
@@ -838,7 +908,7 @@
             if (!rawResult) return;
 
             const ctxKey = localStorage.getItem(PENDING_SHORTCUT_CTX_KEY) || 'food';
-            applyShortcutResultToCtx(ctxKey, decodeURIComponent(rawResult));
+            applyShortcutResultToCtx(ctxKey, decodeURIComponent(rawResult), false);
 
             if (hashParams.has('foodchck')) {
                 hashParams.delete('foodchck');
@@ -849,10 +919,12 @@
 
         async function tryReadClipboardOnReturn() {
             const ctxKey = localStorage.getItem(PENDING_SHORTCUT_CTX_KEY);
-            if (!ctxKey || !navigator.clipboard?.readText) return;
+            if (!ctxKey) return;
+            renderPasteLinkStatus(ctxKey, 'Eredmény kész?');
+            if (!navigator.clipboard?.readText) return;
             try {
                 const clip = await navigator.clipboard.readText();
-                if (applyShortcutResultToCtx(ctxKey, clip)) {
+                if (applyShortcutResultToCtx(ctxKey, clip, false)) {
                     await navigator.clipboard.writeText('').catch(() => {});
                 }
             } catch (_) {}
@@ -1254,6 +1326,19 @@
             titleEl.textContent = 'Kép feldolgozása...';
             descEl.textContent = 'Étel / ital felismerése és mezők kitöltése';
             banner.classList.remove('hidden');
+
+            const visionKey = (localStorage.getItem(VISION_KEY) || '').trim();
+            if (isManualSearchEnabled() && !visionKey) {
+                try {
+                    if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+                        await navigator.clipboard.write([new ClipboardItem({ [file.type || 'image/jpeg']: file })]);
+                    }
+                } catch (_) {}
+                titleEl.textContent = 'FoodChck AI képkeresés';
+                descEl.textContent = 'Visszatérés után nyomd meg a Beillesztés linket a név alatt';
+                runFoodChckShortcut('food', buildImageFoodChckPrompt(file.name), 'image');
+                return;
+            }
 
             try {
                 const { dataUrl, avgRgb } = await fileToDataUrl(file);
