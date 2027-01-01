@@ -201,8 +201,8 @@
       "qty": 1,
       "unit": "adag",
       "category": "nasi",
-      "protein": 10,
-      "calories": 10
+      "protein": 3.3,
+      "calories": 120
     },
     {
       "name": "Tojás",
