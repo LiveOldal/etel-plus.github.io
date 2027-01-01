@@ -197,14 +197,6 @@
   },
   "customFoods": [
     {
-      "name": "Pizza Sonkás",
-      "qty": 1,
-      "unit": "tányér",
-      "calories": 767,
-      "protein": 38.5,
-      "category": "vacsora"
-    },
-    {
       "name": "Tejfol",
       "qty": 2,
       "unit": "evőkanál",
