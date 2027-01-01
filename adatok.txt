@@ -142,7 +142,7 @@
           "qty": 1,
           "unit": "adag",
           "amount": "1 adag",
-          "category": "reggeli",
+          "category": "ebed",
           "calories": 370,
           "protein": 18.4
         }
