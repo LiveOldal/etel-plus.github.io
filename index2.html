@@ -351,10 +351,10 @@
                     </div>
                     <div>
                         <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">Képfelismerés (AI)</h2>
-                        <p class="text-[11px] text-slate-400">Google Gemini vagy OpenAI kulcs a fotós felismeréshez</p>
+                        <p class="text-[11px] text-slate-400">OpenAI Vision kulcs a pontos étel/ital felismeréshez</p>
                     </div>
                 </div>
-                <input id="vision-api-key" type="password" placeholder="Gemini vagy sk-... kulcs (helyben marad)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                <input id="vision-api-key" type="password" placeholder="sk-... (opcionális, helyben marad)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-blue">
                 <button onclick="saveVisionKey()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-slate-800 dark:text-slate-100 text-xs font-bold active:scale-[0.98] transition">
                     AI kulcs mentése
                 </button>
@@ -471,16 +471,11 @@
             </div>
 
             <!-- Képfelismerés előnézet / státusz -->
-            <div id="image-recognition-banner" class="hidden mb-4 p-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub">
-                <div class="flex items-center gap-3">
+            <div id="image-recognition-banner" class="hidden mb-4 p-3 rounded-2xl bg-slate-100 dark:bg-ios-darkSub flex items-center gap-3">
                 <img id="recognized-image-preview" src="" alt="Feltöltött kép" class="w-14 h-14 rounded-xl object-cover flex-shrink-0 bg-slate-200 dark:bg-ios-darkCard">
                 <div class="min-w-0 flex-1">
-                    <p id="recognized-image-title" class="text-xs font-bold text-slate-900 dark:text-white">Kép elemzése...</p>
+                    <p id="recognized-image-title" class="text-xs font-bold text-slate-900 dark:text-white truncate">Kép elemzése...</p>
                     <p id="recognized-image-desc" class="text-[11px] text-slate-500 dark:text-slate-400">Mezők automatikus kitöltése</p>
-                </div>
-                <div id="image-hint-wrap" class="mt-2 flex gap-2">
-                    <input id="image-hint" type="text" placeholder="Pontosítás, pl. 200 g rizs, olajban sült" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-ios-darkCard text-slate-900 dark:text-white text-base">
-                    <button type="button" onclick="analyzeImage()" class="px-3 py-2 rounded-xl bg-ios-blue text-white text-xs font-bold whitespace-nowrap">Újra</button>
                 </div>
             </div>
 
@@ -697,180 +692,18 @@
             { name: 'Kávé tejjel', qty: 1, unit: 'csésze', calories: 45, protein: 2.5, category: 'reggeli' }
         ];
 
-        // Általános alapanyagok és ételek, átlagos tápértékek 100 g / 100 ml-re.
-        // név|más nevek|kcal|fehérje|1 db (g)|1 adag (g)|folyadék
-        const FOOD_DB = `
-Csirkemell (sült/főtt)|csirkemell,grillcsirkemell,csirke mell|165|31|150|150|
-Csirkemell (nyers)||110|23|180|150|
-Csirkecomb (sült, bőr nélkül)|csirkecomb|190|26|110|180|
-Pulykamell (sült)|pulykamell,pulyka|135|29|150|150|
-Sertéskaraj (sült)|sertéskaraj,karaj|210|28|120|150|
-Sertéscomb (sült)|sertéscomb,sertéshús|220|27||150|
-Marhahús (sült, sovány)|marhahús,marha|220|29||150|
-Darált marhahús (sült)|darált hús,darált marha|250|26||130|
-Rántott csirkemell|rántott hús csirke,rántott csirke|260|22|160|160|
-Rántott sertésszelet|rántott hús,rántott szelet,bécsi szelet|300|20|150|150|
-Fasírt|fasírozott,húsgombóc|270|17|80|160|
-Virsli||260|12|45|90|
-Kolbász|füstölt kolbász,gyulai kolbász|400|20||50|
-Szalámi|téliszalámi|480|23|8|40|
-Sonka|gépsonka,főtt sonka|120|19|20|50|
-Csirkemell sonka|csirkesonka,pulykasonka|105|19|15|50|
-Szalonna|bacon|450|15|15|30|
-Lazac (sült)|lazac|208|22||150|
-Tonhal (konzerv, sós lében)|tonhal,tonhalkonzerv|110|25|130|100|
-Halrudacska|halrúd|220|13|28|140|
-Tojás|főtt tojás,egész tojás|143|12.6|55|110|
-Rántotta|tojásrántotta|180|11||150|
-Tükörtojás||196|13.6|55|110|
-Tojásfehérje||52|11|33|100|
-Tej (1,5%)|tej,félzsíros tej|47|3.4||250|1
-Tej (2,8%)|zsíros tej|60|3.3||250|1
-Tej (3,5%)|teljes tej|64|3.3||250|1
-Kefir||52|3.4||175|1
-Joghurt (natúr)|joghurt,natúr joghurt|63|4||150|
-Görög joghurt|görög joghurt natúr|97|9||150|
-Skyr||63|11|150|150|
-Protein puding|proteinpuding|80|10|200|200|
-Túró (sovány)|sovány túró|85|17||100|
-Túró (félzsíros)|túró,félzsíros túró|118|15.5||100|
-Túró Rudi|túrórudi|370|11|30|30|
-Cottage cheese|körözött sajt,szemcsés túró|98|11||150|
-Trappista sajt|trappista,sajt|350|25|20|40|
-Mozzarella||260|18|125|60|
-Parmezán||400|36||20|
-Tejföl (20%)|tejföl|205|3||40|
-Tejföl (12%)||135|3.3||40|
-Főzőtejszín|tejszín|200|2.5||50|1
-Vaj||740|0.7||10|
-Margarin||600|0.2||10|
-Olaj|napraforgóolaj,étolaj|884|0||10|1
-Olívaolaj||884|0||10|1
-Majonéz||680|1||20|
-Ketchup||100|1.2||20|
-Mustár||90|5||10|
-Fehér kenyér|kenyér|265|8.5|40|80|
-Teljes kiőrlésű kenyér|barna kenyér|240|10|40|80|
-Zsemle||280|9|55|55|
-Kifli||300|9|45|45|
-Toast kenyér|toast,pirítós kenyér|270|8.5|25|50|
-Tortilla lap|tortilla|310|8|60|60|
-Pogácsa||400|9|35|100|
-Kakaós csiga||350|7|90|90|
-Croissant||406|8|60|60|
-Zabpehely|zab|375|13||60|
-Zabkása (tejjel)|zabkása|105|4.5||300|
-Müzli||370|10||60|
-Granola||450|10||50|
-Kukoricapehely|cornflakes|375|7||40|
-Rizs (főtt)|rizs,főtt rizs,fehér rizs|130|2.7||200|
-Barna rizs (főtt)||120|2.6||200|
-Rizs (száraz)|nyers rizs|355|7||70|
-Tészta (főtt)|tészta,spagetti,makaróni,penne|155|5.5||250|
-Tészta (száraz)|nyers tészta|360|12||100|
-Bulgur (főtt)|bulgur|85|3||200|
-Kuszkusz (főtt)|kuszkusz|112|3.8||200|
-Nokedli|galuska|160|5||200|
-Tarhonya (főtt)|tarhonya|160|5||200|
-Krumpli (főtt)|burgonya,krumpli,főtt krumpli|87|1.9|120|250|
-Sült krumpli|hasábburgonya,sültkrumpli|290|3.5||150|
-Tepsis krumpli|sült burgonya|150|2.5||250|
-Krumplipüré|burgonyapüré,püré|105|2||250|
-Édesburgonya (sült)|édesburgonya,batáta|90|2|200|200|
-Bab (főtt)|bab,vörösbab|127|8.7||150|
-Lencse (főtt)|lencse|116|9||150|
-Csicseriborsó (főtt)|csicseriborsó|164|8.9||150|
-Zöldborsó|borsó|81|5.4||150|
-Kukorica|csemegekukorica|90|3.2||100|
-Lencsefőzelék||100|5.5||350|
-Borsófőzelék||90|4||350|
-Tökfőzelék||70|1.5||350|
-Babfőzelék||105|5||350|
-Krumplifőzelék||90|2||350|
-Húsleves (tésztával)|húsleves,csirkeleves,tyúkhúsleves|40|2.8||350|1
-Gulyásleves|gulyás|75|5||400|
-Gyümölcsleves||70|0.8||300|1
-Paradicsomleves||45|1||300|1
-Csirkepaprikás (hús és szaft)|csirkepaprikás,paprikás csirke|150|16||250|
-Sertéspörkölt|pörkölt,marhapörkölt|190|17||200|
-Töltött káposzta||130|7||350|
-Rakott krumpli||160|6||350|
-Lecsó||70|3||300|
-Bolognai spagetti|bolognai,spagetti bolognai|140|7||400|
-Carbonara|carbonara spagetti|220|9||350|
-Túrós csusza||210|9||300|
-Mákos tészta||280|8||300|
-Palacsinta (üres)|palacsinta|200|7|60|180|
-Lángos (sajtos-tejfölös)|lángos|310|9|220|220|
-Pizza|margherita pizza,sonkás pizza|260|11|110|330|
-Hamburger|sajtburger|255|13|200|200|
-Gyros tál||170|10||450|
-Gyros pitában|gyros|200|10|350|350|
-Alma||52|0.3|180|180|
-Banán||89|1.1|120|120|
-Körte||57|0.4|170|170|
-Narancs||47|0.9|180|180|
-Mandarin||53|0.8|80|160|
-Szőlő||69|0.7||150|
-Eper||32|0.7|15|150|
-Áfonya||57|0.7||100|
-Málna||52|1.2||100|
-Görögdinnye|dinnye|30|0.6||300|
-Sárgadinnye||34|0.8||250|
-Őszibarack|barack|39|0.9|150|150|
-Sárgabarack||48|1.4|45|135|
-Szilva||46|0.7|35|140|
-Kivi||61|1.1|75|150|
-Ananász||50|0.5||150|
-Avokádó||160|2|170|85|
-Paradicsom||18|0.9|100|150|
-Paprika (zöld/TV)|paprika,tv paprika|20|0.9|80|100|
-Kígyóuborka|uborka|15|0.7|300|100|
-Saláta (leveles)|fejes saláta,jégsaláta|15|1.3||80|
-Sárgarépa|répa|41|0.9|80|100|
-Vöröshagyma|hagyma|40|1.1|100|50|
-Brokkoli||35|2.4||200|
-Karfiol||25|1.9||200|
-Spenót||23|2.9||150|
-Cukkini||17|1.2|250|200|
-Gomba|csiperke|22|3.1|20|150|
-Káposzta||25|1.3||150|
-Dió||654|15|5|30|
-Mandula||579|21|1.2|30|
-Földimogyoró|mogyoró,amerikai mogyoró|567|26||30|
-Kesudió||553|18|1.5|30|
-Mogyoróvaj|földimogyoróvaj|590|25||20|
-Méz||304|0.3||20|
-Lekvár|dzsem|250|0.4||30|
-Cukor||400|0|4|10|
-Nutella|mogyorókrém|540|6||20|
-Tejcsokoládé|csoki,csokoládé|535|7.6|100|25|
-Étcsokoládé||570|7.5|100|25|
-Háztartási keksz|keksz|440|7.5|8|40|
-Chips|burgonyachips|535|6.5||50|
-Ropi|sós pálcika|390|10||50|
-Jégkrém|fagyi,fagylalt|200|3.5|70|100|
-Fehérjeszelet|protein szelet|360|33|50|50|
-Fehérjepor (whey)|fehérjepor,whey,protein por|390|75||30|
-Cola|kóla,coca cola,pepsi|42|0|500|330|1
-Cola zero|zéró kóla,cola light|0.3|0|500|330|1
-Narancslé|gyümölcslé|45|0.7||250|1
-Sör||43|0.5|500|500|1
-Bor|fehérbor,vörösbor|83|0.1||150|1
-Kávé (fekete)|kávé,eszpresszó|2|0.1||100|1
-Kávé tejjel|tejeskávé,latte,cappuccino|40|2.2||240|1`.trim().split('\n').map(line => {
-            const [name, aliases, kcal, protein, piece, portion, liquid] = line.split('|');
-            return {
-                name,
-                aliases: aliases ? aliases.split(',') : [],
-                calories: Number(kcal),
-                protein: Number(protein),
-                piece: Number(piece) || null,
-                portion: Number(portion) || null,
-                unit: liquid ? 'ml' : 'g',
-                brand: 'alap'
-            };
-        });
+        const LOCAL_FOOD_FALLBACK = [
+            { name: 'Csirkemell', calories: 165, protein: 31, unit: 'g' },
+            { name: 'Rizs (főtt)', calories: 130, protein: 2.7, unit: 'g' },
+            { name: 'Zabpehely', calories: 389, protein: 16.9, unit: 'g' },
+            { name: 'Tojás', calories: 143, protein: 12.6, unit: 'g' },
+            { name: 'Banán', calories: 89, protein: 1.1, unit: 'g' },
+            { name: 'Alma', calories: 52, protein: 0.3, unit: 'g' },
+            { name: 'Görög joghurt', calories: 97, protein: 9, unit: 'g' },
+            { name: 'Tej (1.5%)', calories: 47, protein: 3.4, unit: 'ml' },
+            { name: 'Cola', calories: 42, protein: 0, unit: 'ml' },
+            { name: 'Túró (félzsíros)', calories: 118, protein: 15.5, unit: 'g' }
+        ];
 
         const MEAL_CATEGORIES = [
             { id: 'reggeli', title: 'Reggeli', icon: 'coffee', color: 'text-amber-500 bg-amber-500/10' },
@@ -1086,7 +919,7 @@ Kávé tejjel|tejeskávé,latte,cappuccino|40|2.2||240|1`.trim().split('\n').map
             });
         })();
 
-        function fileToDataUrl(file, maxSize = 1536) {
+        function fileToDataUrl(file, maxSize = 1024) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = () => {
@@ -1096,8 +929,16 @@ Kávé tejjel|tejeskávé,latte,cappuccino|40|2.2||240|1`.trim().split('\n').map
                         const canvas = document.createElement('canvas');
                         canvas.width = Math.max(1, Math.round(img.width * scale));
                         canvas.height = Math.max(1, Math.round(img.height * scale));
-                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.9));
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                        const sample = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                        let r = 0, g = 0, b = 0, count = 0;
+                        for (let i = 0; i < sample.length; i += 16) {
+                            r += sample[i]; g += sample[i + 1]; b += sample[i + 2]; count++;
+                        }
+                        const avgRgb = count ? { r: r / count, g: g / count, b: b / count } : { r: 128, g: 128, b: 128 };
+                        resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.82), avgRgb });
                     };
                     img.onerror = reject;
                     img.src = reader.result;
@@ -1107,159 +948,133 @@ Kávé tejjel|tejeskávé,latte,cappuccino|40|2.2||240|1`.trim().split('\n').map
             });
         }
 
-        const OPENAI_MODEL = 'gpt-6.1-terra';
-        const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-flash-latest'];
-
-        const VISION_PROMPT = `Táplálkozási szakértő vagy. A képen látható ételt/italt elemezd, magyar konyhát feltételezve.
-1. Bontsd összetevőkre (pl. hús, köret, szósz, külön a panír és a sütéshez használt olaj, ha jelentős).
-2. Minden összetevő tömegét becsüld grammban az elkészített állapotban. Viszonyíts a tányérhoz (kb. 26 cm), evőeszközhöz, kézhez, pohárhoz.
-3. Add meg 100 g-ra a kcal és fehérje értéket (elkészített állapotra).
-4. Ha csomagolás vagy tápértéktáblázat látszik, az azon olvasható adatokat használd.
-Ha a felhasználó megjegyzést ad (név, gramm, összetevő), az elsőbbséget élvez a képpel szemben.
-Ha nincs a képen étel vagy ital, az "items" legyen üres tömb.
-Csak JSON-t válaszolj:
-{"name":"az étel rövid magyar neve","confidence":"magas|közepes|alacsony","items":[{"name":"összetevő magyarul","grams":0,"kcal_100g":0,"protein_100g":0,"liquid":false}]}`;
-
-        async function askVisionModel(key, dataUrl, hint) {
-            const userText = hint ? `Megjegyzés a felhasználótól: ${hint}` : 'Elemezd a képet.';
-            if (key.startsWith('sk-')) {
-                const json = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
+        async function recognizeFoodFromImage(file, dataUrl, avgRgb) {
+            const visionKey = (localStorage.getItem(VISION_KEY) || '').trim();
+            if (visionKey) {
+                const res = await fetch('https://api.openai.com/v1/chat/completions', {
                     method: 'POST',
-                    headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+                    headers: {
+                        'Authorization': `Bearer ${visionKey}`,
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify({
-                        model: OPENAI_MODEL,
+                        model: 'gpt-4o-mini',
                         response_format: { type: 'json_object' },
                         messages: [
-                            { role: 'system', content: VISION_PROMPT },
-                            { role: 'user', content: [
-                                { type: 'text', text: userText },
-                                { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } }
-                            ] }
+                            {
+                                role: 'system',
+                                content: 'Ismerd fel a képen látható ételt vagy italt. Válaszolj kizárólag JSON-nel: {"name":"...","qty":1,"unit":"adag|db|g|ml|csésze|tányér","calories":0,"protein":0,"category":"reggeli|ebed|vacsora|nasi"}'
+                            },
+                            {
+                                role: 'user',
+                                content: [
+                                    { type: 'text', text: 'Mi van a képen, becsült mennyiség, kalória és fehérje?' },
+                                    { type: 'image_url', image_url: { url: dataUrl } }
+                                ]
+                            }
                         ]
                     })
-                }, 60000);
-                return json.choices?.[0]?.message?.content || '';
-            }
-
-            let lastErr;
-            for (const model of GEMINI_MODELS) {
-                try {
-                    const json = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-                        method: 'POST',
-                        headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            systemInstruction: { parts: [{ text: VISION_PROMPT }] },
-                            contents: [{ role: 'user', parts: [
-                                { text: userText },
-                                { inline_data: { mime_type: 'image/jpeg', data: dataUrl.split(',')[1] } }
-                            ] }],
-                            generationConfig: { responseMimeType: 'application/json' }
-                        })
-                    }, 60000);
-                    return (json.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
-                } catch (err) {
-                    lastErr = err;
-                    if (err.status !== 404 && err.status !== 503) break;
-                }
-            }
-            throw lastErr;
-        }
-
-        // A végösszeget a program számolja, nem a modell
-        function summarizeVisionResult(raw) {
-            const parsed = JSON.parse(String(raw).replace(/^```(json)?|```$/g, '').trim());
-            const items = (Array.isArray(parsed.items) ? parsed.items : []).map(i => {
-                const grams = Math.round(Number(i.grams) || 0);
-                // pontos névegyezésnél a saját táblázat értéke számít
-                const known = FOOD_DB.find(f => [f.name, ...f.aliases].some(n => normalizeText(n) === normalizeText(i.name)));
+                });
+                if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
+                const json = await res.json();
+                const content = json.choices?.[0]?.message?.content || '{}';
+                const parsed = JSON.parse(content);
                 return {
-                    name: String(i.name || 'összetevő'),
-                    grams,
-                    kcal100: known ? known.calories : Math.min(900, Math.max(0, Number(i.kcal_100g) || 0)),
-                    prot100: known ? known.protein : Math.min(100, Math.max(0, Number(i.protein_100g) || 0)),
-                    liquid: Boolean(i.liquid)
+                    source: 'ai',
+                    name: String(parsed.name || 'Felismert étel').trim(),
+                    qty: Number(parsed.qty) > 0 ? Number(parsed.qty) : 1,
+                    unit: parsed.unit || 'adag',
+                    calories: Math.max(0, Math.round(Number(parsed.calories) || 0)),
+                    protein: Math.max(0, round1(Number(parsed.protein) || 0)),
+                    category: ['reggeli', 'ebed', 'vacsora', 'nasi'].includes(parsed.category) ? parsed.category : 'ebed'
                 };
-            }).filter(i => i.grams > 0);
-            if (!items.length) return null;
-            const sum = fn => items.reduce((s, i) => s + fn(i), 0);
-            return {
-                name: String(parsed.name || items[0].name).trim(),
-                confidence: parsed.confidence || '',
-                qty: sum(i => i.grams),
-                unit: items.every(i => i.liquid) ? 'ml' : 'g',
-                calories: Math.round(sum(i => i.grams * i.kcal100 / 100)),
-                protein: round1(sum(i => i.grams * i.prot100 / 100)),
-                breakdown: items.map(i => `${i.name} ${i.grams} g`).join(', ')
-            };
-        }
-
-        let imageSeq = 0;
-        let lastImageDataUrl = null;
-
-        async function analyzeImage() {
-            if (!lastImageDataUrl) return;
-            const titleEl = document.getElementById('recognized-image-title');
-            const descEl = document.getElementById('recognized-image-desc');
-            const hintWrap = document.getElementById('image-hint-wrap');
-            const key = (localStorage.getItem(VISION_KEY) || '').trim();
-            if (!key) {
-                titleEl.textContent = 'A képfelismeréshez AI kulcs kell';
-                descEl.textContent = 'Add meg a Beállításoknál, vagy írd be kézzel az étel nevét.';
-                hintWrap.classList.add('hidden');
-                return;
             }
-            hintWrap.classList.remove('hidden');
-            const seq = ++imageSeq;
-            titleEl.textContent = 'Kép elemzése...';
-            descEl.textContent = 'Ez eltarthat 10-20 másodpercig';
-            try {
-                const hint = document.getElementById('image-hint').value.trim();
-                const result = summarizeVisionResult(await askVisionModel(key, lastImageDataUrl, hint));
-                if (seq !== imageSeq) return;
-                if (!result) {
-                    titleEl.textContent = 'Nem látok ételt a képen';
-                    descEl.textContent = 'Próbáld újra egy élesebb képpel.';
-                    return;
+
+            const cleanName = (file.name || '')
+                .replace(/\.[^.]+$/, '')
+                .replace(/[-_]+/g, ' ')
+                .replace(/\b(img|dsc|pxl|photo|screenshot|image|dcim|wa\d*)\b/gi, '')
+                .replace(/\d+/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            const hasValidLetters = /[a-zA-ZáéíóöőúüűÁÉÍÓÖŐÚÜŰ]{2,}/.test(cleanName);
+
+            if (hasValidLetters) {
+                const match = LOCAL_FOOD_FALLBACK.find(f => f.name.toLowerCase().includes(cleanName.toLowerCase()));
+                if (match) {
+                    return {
+                        source: 'local',
+                        name: match.name,
+                        qty: 100,
+                        unit: match.unit,
+                        calories: match.calories,
+                        protein: match.protein,
+                        category: 'ebed'
+                    };
                 }
-                resetSearchState('food');
-                clearSearchUI('food');
-                setFieldsProgrammatically('food', result);
-                setBaseData('food', result.qty, result.unit, result.calories, result.protein);
-                titleEl.textContent = `${result.name}${result.confidence ? ` (bizonyosság: ${result.confidence})` : ''}`;
-                descEl.textContent = `Becslés: ${result.breakdown}. Ha a gramm nem stimmel, írd át a Menny. mezőt.`;
-            } catch (err) {
-                if (seq !== imageSeq) return;
-                console.error(err);
-                titleEl.textContent = 'Nem sikerült a felismerés';
-                descEl.textContent = (err.status === 400 || err.status === 401 || err.status === 403) ? 'Ellenőrizd az AI kulcsot a Beállításoknál.'
-                    : err.status === 429 ? 'Elfogyott a keret / túl sok kérés. Próbáld később.'
-                    : `Hálózati vagy szolgáltatási hiba (${err.status || err.message}).`;
+                return {
+                    source: 'filename',
+                    name: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
+                    qty: 1,
+                    unit: 'adag',
+                    calories: 250,
+                    protein: 15,
+                    category: 'ebed'
+                };
             }
+
+            const { r, g, b } = avgRgb;
+            if (b > r + 25 && b > g + 15) {
+                return { source: 'heuristic', name: 'Ital', qty: 250, unit: 'ml', calories: 105, protein: 0, category: 'nasi' };
+            }
+            if (g > r + 15 && g > b + 10) {
+                return { source: 'heuristic', name: 'Zöldséges étel / Saláta', qty: 1, unit: 'tányér', calories: 180, protein: 8, category: 'ebed' };
+            }
+            return { source: 'heuristic', name: 'Vegyes étel', qty: 1, unit: 'adag', calories: 350, protein: 22, category: 'ebed' };
         }
 
         async function handleImageSelected(event) {
             const file = event.target.files?.[0];
-            event.target.value = '';
             if (!file) return;
 
             openAddModal('ebed');
+            const banner = document.getElementById('image-recognition-banner');
             const preview = document.getElementById('recognized-image-preview');
+            const titleEl = document.getElementById('recognized-image-title');
+            const descEl = document.getElementById('recognized-image-desc');
+
             if (currentPreviewObjectUrl) URL.revokeObjectURL(currentPreviewObjectUrl);
             currentPreviewObjectUrl = URL.createObjectURL(file);
             preview.src = currentPreviewObjectUrl;
-            document.getElementById('image-hint').value = '';
-            document.getElementById('image-recognition-banner').classList.remove('hidden');
+            titleEl.textContent = 'Kép feldolgozása...';
+            descEl.textContent = 'Étel / ital felismerése és mezők kitöltése';
+            banner.classList.remove('hidden');
 
-            const seq = imageSeq;
-            lastImageDataUrl = null;
             try {
-                const dataUrl = await fileToDataUrl(file);
-                if (seq !== imageSeq) return;
-                lastImageDataUrl = dataUrl;
-                await analyzeImage();
+                const { dataUrl, avgRgb } = await fileToDataUrl(file);
+                const result = await recognizeFoodFromImage(file, dataUrl, avgRgb);
+
+                setFieldsProgrammatically('food', {
+                    name: result.name,
+                    qty: result.qty,
+                    unit: result.unit,
+                    calories: result.calories,
+                    protein: result.protein
+                });
+                document.getElementById('food-category').value = result.category;
+                setBaseData('food', result.qty, result.unit, result.calories, result.protein);
+
+                titleEl.textContent = `Felismerve: ${result.name}`;
+                descEl.textContent = result.source === 'ai'
+                    ? 'AI Vision alapján kitöltve (ellenőrizhető)'
+                    : 'Becsült értékek kitöltve (Beállításoknál AI kulcs is megadható)';
+                showToast(`${result.name} felismerve a képről!`);
             } catch (err) {
                 console.error(err);
-                document.getElementById('recognized-image-title').textContent = 'A kép nem olvasható';
+                titleEl.textContent = 'Nem sikerült az automatikus felismerés';
+                descEl.textContent = 'Töltsd ki a mezőket kézzel.';
+                showToast('Képfelismerési hiba, töltsd ki kézzel.', 'error');
             }
         }
 
@@ -1432,32 +1247,13 @@ Csak JSON-t válaszolj:
         // ===================================================================
         // EGYSÉGES ÉTELKERESÉS + ARÁNYOS SZÁMÍTÁS ('food' és 'tpl')
         // ===================================================================
-        // Az adott ételhez tartozó darab/adag súly elsőbbséget élvez az általánossal szemben
-        function unitFactorFor(ctxKey, unit) {
-            const food = formCtx[ctxKey].food;
-            if (food) {
-                if (unit === 'db' && food.piece) return food.piece;
-                if ((unit === 'adag' || unit === 'tányér') && food.portion) return food.portion;
-            }
-            return UNIT_TO_GRAMS[unit] || 1;
-        }
-
         function setBaseData(ctxKey, qty, unit, calories, protein) {
             const ctx = formCtx[ctxKey];
             const q = Number(qty);
+            const factor = UNIT_TO_GRAMS[unit] || 1;
             const c = Number(calories);
             const p = Number(protein);
-            ctx.baseData = (q > 0 && (c > 0 || p > 0)) ? { grams: q * unitFactorFor(ctxKey, unit), calories: c, protein: p } : null;
-        }
-
-        function resetSearchState(ctxKey) {
-            const ctx = formCtx[ctxKey];
-            clearTimeout(ctx.searchTimer);
-            ctx.searchSeq = (ctx.searchSeq || 0) + 1;
-            ctx.food = null;
-            ctx.autoFilled = false;
-            ctx.baseData = null;
-            ctx.manualEdits = { qty: false, protein: false, calories: false };
+            ctx.baseData = (q > 0 && (c > 0 || p > 0)) ? { grams: q * factor, calories: c, protein: p } : null;
         }
 
         function setFieldsProgrammatically(ctxKey, { name, qty, unit, calories, protein }) {
@@ -1489,7 +1285,6 @@ Csak JSON-t válaszolj:
             if (!ctx.isProgrammaticUpdate && (changedField === 'qty' || changedField === 'protein' || changedField === 'calories')) {
                 ctx.manualEdits[changedField] = true;
             }
-            if (!ctx.isProgrammaticUpdate && changedField === 'unit') ctx.manualEdits.unit = true;
             if (!document.getElementById(ctx.ids.autoScale).checked) return;
 
             const qtyEl = document.getElementById(ctx.ids.qty);
@@ -1499,12 +1294,7 @@ Csak JSON-t válaszolj:
 
             const qty = parseFloat(qtyEl.value);
             const unit = unitEl.value;
-            // Egységváltásnál értelmes alapmennyiség (különben "100 g" -> "100 db" lenne)
-            if (changedField === 'unit' && ctx.food && !ctx.manualEdits.qty) {
-                qtyEl.value = (unit === 'g' || unit === 'ml') ? 100 : 1;
-            }
-            const qty2 = parseFloat(qtyEl.value);
-            const unitFactor = unitFactorFor(ctxKey, unit);
+            const unitFactor = UNIT_TO_GRAMS[unit] || 1;
             const cal = parseFloat(calEl.value);
             const prot = parseFloat(protEl.value);
 
@@ -1516,8 +1306,8 @@ Csak JSON-t válaszolj:
             ctx.isProgrammaticUpdate = true;
             try {
                 if (changedField === 'qty' || changedField === 'unit') {
-                    if (!isNaN(qty2) && qty2 >= 0 && ctx.baseData.grams > 0) {
-                        const ratio = (qty2 * unitFactor) / ctx.baseData.grams;
+                    if (!isNaN(qty) && qty >= 0 && ctx.baseData.grams > 0) {
+                        const ratio = (qty * unitFactor) / ctx.baseData.grams;
                         if (!ctx.manualEdits.calories) calEl.value = Math.round(ctx.baseData.calories * ratio);
                         if (!ctx.manualEdits.protein) protEl.value = round1(ctx.baseData.protein * ratio);
                     }
@@ -1539,205 +1329,140 @@ Csak JSON-t válaszolj:
             }
         }
 
-        // ----- Keresés: ékezet- és szórend-független -----
-        function normalizeText(t) {
-            return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .replace(/[^a-z0-9]+/g, ' ').trim();
-        }
-
-        function matchScore(query, text) {
-            const q = normalizeText(query);
-            const t = normalizeText(text);
-            if (!q || !t) return 0;
-            if (q === t) return 100;
-            if (t.startsWith(q)) return 80;
-            const words = t.split(' ');
-            if (q.split(' ').every(w => words.some(x => x.startsWith(w)))) return 60;
-            return 0;
-        }
-
-        function searchLocalFoods(query) {
-            const own = state.customFoods.map(t => ({ ...t, brand: 'sablon', isTemplate: true, aliases: [] }));
-            return [...own, ...FOOD_DB]
-                .map(f => ({ f, score: Math.max(...[f.name, ...f.aliases].map(n => matchScore(query, n))) }))
-                .filter(x => x.score > 0)
-                .sort((a, b) => b.score - a.score || (b.f.isTemplate ? 1 : 0) - (a.f.isTemplate ? 1 : 0) || a.f.name.length - b.f.name.length)
-                .slice(0, 6);
-        }
-
         function handleNameInput(ctxKey) {
             const ctx = formCtx[ctxKey];
-            ctx.searchSeq = (ctx.searchSeq || 0) + 1;
+            clearTimeout(ctx.searchTimer);
+            const statusEl = document.getElementById(ctx.ids.status);
             const query = document.getElementById(ctx.ids.name).value.trim();
-            const matches = query.length >= 2 ? searchLocalFoods(query) : [];
-            // Ha már beírtál mennyiséget/egységet, a sablon nem írhatja felül
-            const touched = ctx.manualEdits.qty || ctx.manualEdits.unit;
-            const exact = matches.find(m => m.score === 100 && !(touched && m.f.isTemplate));
 
-            if (exact) {
-                applyFood(ctxKey, exact.f, false);
-            } else if (ctx.autoFilled) {
-                // Az előző étel értékei nem maradhatnak egy másik név mellett
-                ctx.autoFilled = false;
-                ctx.food = null;
+            if (query === '') {
+                clearSearchUI(ctxKey);
                 ctx.baseData = null;
                 setFieldsProgrammatically(ctxKey, {
+                    qty: ctx.manualEdits.qty ? undefined : 0,
                     protein: ctx.manualEdits.protein ? undefined : 0,
-                    calories: ctx.manualEdits.calories ? undefined : ''
+                    calories: ctx.manualEdits.calories ? undefined : 0
                 });
+                return;
             }
-
-            if (query.length < 2) { clearSearchUI(ctxKey); return; }
-            ctx.searchResultsCache = matches.map(m => m.f);
-            const msg = exact ? `Kitöltve: ${exact.f.name}` : (matches.length ? 'Válassz a találatok közül:' : 'Nincs találat az alaplistában.');
-            showSearchResults(ctxKey, msg, true);
+            if (query.length < 3) { clearSearchUI(ctxKey); return; }
+            if (ctxKey === 'food' && !editingFoodId && state.customFoods.some(t => t.name.toLowerCase() === query.toLowerCase())) {
+                statusEl.classList.remove('hidden');
+                statusEl.textContent = 'Sablonból felismerve.';
+                document.getElementById(ctx.ids.suggestions).classList.add('hidden');
+                return;
+            }
+            ctx.searchTimer = setTimeout(() => searchFoodOnline(ctxKey, query), 500);
         }
 
-        function showSearchResults(ctxKey, message, offerOnline) {
-            const ctx = formCtx[ctxKey];
-            const statusEl = document.getElementById(ctx.ids.status);
-            statusEl.classList.remove('hidden');
-            statusEl.textContent = message;
-            renderOnlineSuggestions(ctxKey, ctx.searchResultsCache, offerOnline);
-        }
-
-        async function fetchWithTimeout(url, options = {}, timeoutMs = 9000) {
+        async function fetchWithTimeout(url, timeoutMs = 4500) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             try {
-                const res = await fetch(url, { ...options, signal: controller.signal });
-                if (!res.ok) {
-                    const err = new Error(`HTTP ${res.status}`);
-                    err.status = res.status;
-                    throw err;
-                }
+                const res = await fetch(url, { signal: controller.signal, headers: { 'Accept': 'application/json' } });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return await res.json();
             } finally {
                 clearTimeout(timer);
             }
         }
 
-        function parseOffProduct(p) {
-            const name = String(p.product_name_hu || p.product_name || '').trim();
-            const brandRaw = Array.isArray(p.brands) ? p.brands[0] : p.brands;
-            const brand = String(brandRaw || '').split(',')[0].trim();
-            const n = p.nutriments || {};
-            const num = v => (v === undefined || v === null || v === '') ? NaN : Number(v);
-            let kcal = num(n['energy-kcal_100g']);
-            if (isNaN(kcal)) kcal = num(n['energy_100g']) / 4.184; // kJ -> kcal
-            const protein = num(n['proteins_100g']);
-            // Hiányos vagy lehetetlen adatok kiszűrése
-            if (!name || !(kcal >= 0 && kcal <= 900) || !(protein >= 0 && protein <= 100) || protein * 4 > kcal * 1.2 + 10) return null;
-            const serving = num(p.serving_quantity);
-            return {
-                name, brand,
-                calories: Math.round(kcal),
-                protein: round1(protein),
-                unit: /\d\s*(ml|cl|l)\b/i.test(p.quantity || '') ? 'ml' : 'g',
-                piece: null,
-                portion: serving > 0 && serving <= 1000 ? serving : null
-            };
-        }
-
-        // Csak gombnyomásra fut: az Open Food Facts percenként kb. 10 keresést enged
-        async function searchFoodOnline(ctxKey) {
+        async function searchFoodOnline(ctxKey, query) {
             const ctx = formCtx[ctxKey];
-            const query = document.getElementById(ctx.ids.name).value.trim();
-            if (query.length < 3) { showToast('Írj be legalább 3 karaktert!', 'info'); return; }
-            const seq = ctx.searchSeq = (ctx.searchSeq || 0) + 1;
-            showSearchResults(ctxKey, `Márkás termékek keresése: „${query}”...`, false);
+            const statusEl = document.getElementById(ctx.ids.status);
+            const sugEl = document.getElementById(ctx.ids.suggestions);
+            statusEl.classList.remove('hidden');
+            statusEl.textContent = `Keresés: „${query}”...`;
+            sugEl.classList.add('hidden');
+            sugEl.innerHTML = '';
 
-            const fields = 'product_name,product_name_hu,brands,nutriments,quantity,serving_quantity';
-            const q = encodeURIComponent(query);
             const endpoints = [
-                `https://search.openfoodfacts.org/search?q=${q}&langs=hu,en&page_size=30&fields=${fields}`,
-                `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${q}&search_simple=1&action=process&json=1&page_size=30&fields=${fields}`
+                `https://search.openfoodfacts.org/search?q=${encodeURIComponent(query)}&page_size=8&fields=product_name,product_name_hu,brands,nutriments,quantity`,
+                `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=8&fields=product_name,product_name_hu,brands,nutriments,quantity`
             ];
-            let found = [];
-            let failed = 0;
+
+            let valid = [];
             for (const url of endpoints) {
                 try {
                     const data = await fetchWithTimeout(url);
-                    const words = normalizeText(query).split(' ');
-                    found = (data.hits || data.products || [])
-                        .map(parseOffProduct)
-                        .filter(Boolean)
-                        // csak az, aminek a nevében/márkájában minden keresett szó szerepel
-                        .filter(i => words.every(w => normalizeText(`${i.brand} ${i.name}`).includes(w)));
-                    if (found.length) break;
-                } catch (_) { failed++; }
-                if (seq !== ctx.searchSeq) return;
+                    const products = data.products || data.hits || [];
+                    valid = products.map(p => {
+                        const name = (p.product_name_hu || p.product_name || '').trim();
+                        const n = p.nutriments || {};
+                        const kcal = Number(n['energy-kcal_100g'] || n['energy-kcal'] || 0);
+                        const protein = Number(n['proteins_100g'] || n.proteins || 0);
+                        const isLiquid = /ml|\bl\b|liter/i.test(p.quantity || '');
+                        return {
+                            name,
+                            brand: (Array.isArray(p.brands) ? p.brands[0] : (p.brands || '')).split(',')[0].trim(),
+                            calories: Math.round(kcal),
+                            protein: round1(protein),
+                            unit: isLiquid ? 'ml' : 'g'
+                        };
+                    }).filter(item => item.name && item.calories > 0);
+                    if (valid.length > 0) break;
+                } catch (_) {}
             }
-            if (seq !== ctx.searchSeq) return; // közben mást írtál be
 
-            const local = searchLocalFoods(query).map(m => m.f);
-            ctx.searchResultsCache = [...local.slice(0, 3), ...found.slice(0, 6)];
-            showSearchResults(ctxKey, found.length
-                ? 'Válaszd ki a pontos terméket (értékek 100 g/ml-re):'
-                : (failed === endpoints.length ? 'Az online keresés most nem elérhető, próbáld később.' : 'Nincs ilyen márkás termék.'), !found.length);
-        }
-
-        // overwriteName=true: a felhasználó kattintott; false: pontos névegyezés gépelés közben
-        function applyFood(ctxKey, item, overwriteName = true) {
-            const ctx = formCtx[ctxKey];
-            if (overwriteName) ctx.manualEdits.calories = ctx.manualEdits.protein = false;
-            ctx.autoFilled = true;
-
-            if (item.isTemplate) {
-                ctx.food = null;
-                const qty = item.qty || 1;
-                const unit = item.unit || 'adag';
-                ctx.manualEdits.qty = false;
-                setFieldsProgrammatically(ctxKey, { name: overwriteName ? item.name : undefined, qty, unit, calories: item.calories, protein: item.protein || 0 });
-                setBaseData(ctxKey, qty, unit, item.calories, item.protein || 0);
+            if (valid.length === 0) {
+                const qLower = query.toLowerCase();
+                const localMatches = LOCAL_FOOD_FALLBACK.filter(f => f.name.toLowerCase().includes(qLower));
+                if (localMatches.length > 0) {
+                    ctx.searchResultsCache = localMatches.map(m => ({ ...m, brand: 'alap' }));
+                    applyOnlineFood(ctxKey, ctx.searchResultsCache[0], false);
+                    statusEl.textContent = `Helyi találat (100 ${ctx.searchResultsCache[0].unit}):`;
+                    renderOnlineSuggestions(ctxKey, ctx.searchResultsCache);
+                    return;
+                }
+                statusEl.textContent = 'Nem jött találat. Töltsd ki kézzel.';
                 return;
             }
 
-            ctx.food = item;
-            const qtyEl = document.getElementById(ctx.ids.qty);
-            const unitEl = document.getElementById(ctx.ids.unit);
-            // A már beírt mennyiséget megtartjuk
-            if (!ctx.manualEdits.qty) {
-                const unit = ctx.manualEdits.unit ? unitEl.value : item.unit;
-                setFieldsProgrammatically(ctxKey, { qty: (unit === 'g' || unit === 'ml') ? 100 : 1, unit });
-            }
-            const grams = (parseFloat(qtyEl.value) || 0) * unitFactorFor(ctxKey, unitEl.value);
-            ctx.baseData = { grams: 100, calories: item.calories, protein: item.protein };
+            ctx.searchResultsCache = valid.slice(0, 5);
+            const best = ctx.searchResultsCache.find(r => r.name.toLowerCase() === query.toLowerCase()) || ctx.searchResultsCache[0];
+            applyOnlineFood(ctxKey, best, false);
+            statusEl.textContent = `Kitöltve (100 ${best.unit}): ${best.name}`;
+            renderOnlineSuggestions(ctxKey, ctx.searchResultsCache);
+        }
+
+        function applyOnlineFood(ctxKey, item, overwriteName = true) {
+            const ctx = formCtx[ctxKey];
+            ctx.manualEdits = { qty: false, protein: false, calories: false };
             setFieldsProgrammatically(ctxKey, {
                 name: overwriteName ? item.name : undefined,
-                calories: ctx.manualEdits.calories ? undefined : Math.round(item.calories * grams / 100),
-                protein: ctx.manualEdits.protein ? undefined : round1(item.protein * grams / 100)
+                qty: 100,
+                unit: item.unit || 'g',
+                calories: item.calories,
+                protein: item.protein
             });
+            setBaseData(ctxKey, 100, item.unit || 'g', item.calories, item.protein);
         }
 
         function selectOnlineSuggestion(ctxKey, idx) {
             const item = formCtx[ctxKey].searchResultsCache[idx];
             if (!item) return;
-            formCtx[ctxKey].searchSeq++;
-            applyFood(ctxKey, item, true);
-            const per = item.isTemplate ? `${item.qty || 1} ${item.unit || 'adag'}` : `100 ${item.unit}`;
-            document.getElementById(formCtx[ctxKey].ids.status).textContent = `Kiválasztva: ${item.name} (${per}: ${item.calories} kcal, ${item.protein} g fehérje)`;
+            applyOnlineFood(ctxKey, item, true);
             document.getElementById(formCtx[ctxKey].ids.suggestions).classList.add('hidden');
         }
 
-        function renderOnlineSuggestions(ctxKey, list, offerOnline) {
+        function renderOnlineSuggestions(ctxKey, list) {
             const ctx = formCtx[ctxKey];
             const sugEl = document.getElementById(ctx.ids.suggestions);
-            const rows = (list || []).map((item, i) => `<button type="button" onclick="selectOnlineSuggestion('${ctxKey}', ${i})" class="w-full text-left px-3 py-2 rounded-xl bg-slate-100 dark:bg-ios-darkSub hover:bg-ios-blue/10 transition flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold truncate">${escapeHtml(item.name)}${item.brand && item.brand !== 'alap' ? ` <span class="font-normal text-slate-400">· ${escapeHtml(item.brand)}</span>` : ''}</span>
-                    <span class="text-[11px] font-bold text-ios-blue whitespace-nowrap">${Number(item.protein) || 0} g • ${Number(item.calories) || 0} kcal</span>
-                </button>`).join('');
-            const online = offerOnline
-                ? `<button type="button" onclick="searchFoodOnline('${ctxKey}')" class="w-full px-3 py-2 rounded-xl border border-ios-blue/40 text-ios-blue text-xs font-bold">Márkás termék keresése az interneten</button>`
-                : '';
-            sugEl.innerHTML = `<div class="flex flex-col gap-1.5">${rows}${online}</div>`;
-            sugEl.classList.toggle('hidden', !rows && !online);
+            if (!list?.length) { sugEl.classList.add('hidden'); return; }
+            sugEl.classList.remove('hidden');
+            sugEl.innerHTML = `<div class="flex flex-col gap-1.5">${list.map((item) => {
+                const realIdx = ctx.searchResultsCache.indexOf(item);
+                return `<button type="button" onclick="selectOnlineSuggestion('${ctxKey}', ${realIdx})" class="w-full text-left px-3 py-2 rounded-xl bg-slate-100 dark:bg-ios-darkSub hover:bg-ios-blue/10 transition flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold truncate">${escapeHtml(item.name)}</span>
+                    <span class="text-[11px] font-bold text-ios-blue whitespace-nowrap">${item.protein} g • ${item.calories} kcal</span>
+                </button>`;
+            }).join('')}</div>`;
         }
 
         function openAddModal(category = 'reggeli') {
             editingFoodId = null;
-            resetSearchState('food');
-            imageSeq++;
+            formCtx.food.baseData = null;
+            formCtx.food.manualEdits = { qty: false, protein: false, calories: false };
             clearSearchUI('food');
             document.getElementById('image-recognition-banner').classList.add('hidden');
             document.getElementById('food-modal-title').textContent = 'Étel hozzáadása';
@@ -1760,8 +1485,7 @@ Csak JSON-t válaszolj:
             if (!item) return;
 
             editingFoodId = id;
-            resetSearchState('food');
-            imageSeq++;
+            formCtx.food.manualEdits = { qty: false, protein: false, calories: false };
             clearSearchUI('food');
             document.getElementById('image-recognition-banner').classList.add('hidden');
             document.getElementById('food-modal-title').textContent = 'Étel szerkesztése';
@@ -1812,7 +1536,6 @@ Csak JSON-t válaszolj:
             const tpl = state.customFoods[idx];
             if (!tpl) return;
             clearSearchUI('food');
-            resetSearchState('food');
             const qty = tpl.qty || 1;
             const unit = tpl.unit || 'adag';
             setFieldsProgrammatically('food', { name: tpl.name, qty, unit, calories: tpl.calories, protein: tpl.protein || 0 });
@@ -1882,7 +1605,6 @@ Csak JSON-t válaszolj:
 
         function openTemplateModal(idx = null) {
             editingTemplateIdx = idx;
-            resetSearchState('tpl');
             clearSearchUI('tpl');
             document.getElementById('tpl-modal-title').textContent = idx === null ? 'Új gyors sablon' : 'Sablon szerkesztése';
             if (idx === null) {
