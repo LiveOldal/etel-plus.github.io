@@ -223,6 +223,10 @@
         }
       ],
       "creatine": false
+    },
+    "2027-01-02": {
+      "meals": [],
+      "creatine": true
     }
   },
   "customFoods": [
